@@ -1,0 +1,1416 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#fff6ea" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="故事小書房" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <title>故事小書房</title>
+    <meta name="description" content="今天想讀哪個故事？點一本書，聽故事、學注音。六本經典童話繪本，注音大字、幼兒園老師朗讀、讀完還有小問題。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="故事小書房" />
+    <meta property="og:title" content="故事小書房" />
+    <meta property="og:description" content="今天想讀哪個故事？點一本書，聽故事、學注音。" />
+    <meta property="og:image" content="assets/momotaro/cover.jpg" />
+    <meta property="og:image:alt" content="桃太郎封面：桃太郎揮著手，身邊有大桃子、小狗、小猴子和雉雞" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="故事小書房" />
+    <meta name="twitter:description" content="今天想讀哪個故事？點一本書，聽故事、學注音。" />
+    <meta name="twitter:image" content="assets/momotaro/cover.jpg" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fff6ea;
+        --surface: #fffdf8;
+        --text: #4a3428;
+        --dim: #9a7b68;
+        --accent: #ff7a59;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+        background:
+          radial-gradient(560px 300px at 8% -60px, #ffe3c2 0%, transparent 70%),
+          radial-gradient(520px 300px at 105% 0%, #d9f0e2 0%, transparent 70%),
+          var(--bg);
+        color: var(--text);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-tap-highlight-color: transparent;
+      }
+      button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; min-height: 2rem; }
+      button:disabled { cursor: default; }
+      img { display: block; }
+      ruby { ruby-align: center; }
+      rt { font-size: 0.42em; font-weight: 600; color: #c96f4a; letter-spacing: 0.02em; user-select: none; }
+
+      /* ---------- shelf ---------- */
+      .shelf { margin: 0 auto; width: 100%; max-width: 64rem; padding: 0 1rem 2.5rem; }
+      .shelf header { padding: 1.5rem 0 0.5rem; text-align: center; }
+      .shelf h1 { margin: 0; font-size: 1.875rem; font-weight: 900; letter-spacing: 0.04em; }
+      .shelf .subtitle { margin: 0.5rem 0 0; font-size: 1rem; font-weight: 700; color: var(--dim); }
+      .grid { margin-top: 1.5rem; display: grid; align-items: start; gap: 1.5rem; }
+      @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 2rem; } .shelf h1 { font-size: 2.25rem; } .shelf header { padding-top: 2.5rem; } }
+      .book { margin: 0 auto; width: 100%; max-width: 320px; }
+      @media (min-width: 640px) { .book { max-width: none; } }
+      .cover-btn { display: block; width: 100%; padding: 0; text-align: left; }
+      .cover { position: relative; display: block; overflow: hidden; border-radius: 8px 22px 22px 8px; box-shadow: 0 20px 40px rgba(160,90,40,0.3); }
+      .cover img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+      .cover .spine { position: absolute; top: 0; bottom: 0; left: 0; width: 14px; background: linear-gradient(to right, rgba(0,0,0,0.25), rgba(255,255,255,0.25), transparent); }
+      .cover .cover-text { position: absolute; left: 0; right: 0; bottom: 0; padding: 3.5rem 1.25rem 1rem; background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0.2), transparent); }
+      .cover .cover-title { display: block; font-size: 2.25rem; font-weight: 900; letter-spacing: 0.1em; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+      .cover .cover-sub { display: block; margin-top: 0.25rem; font-size: 0.875rem; font-weight: 700; color: rgba(255,255,255,0.9); }
+      .badge-done { position: absolute; top: 0.75rem; right: 0.75rem; display: flex; align-items: center; gap: 0.25rem; border-radius: 999px; background: #ffc53d; padding: 0.25rem 0.75rem; font-size: 0.875rem; font-weight: 900; color: #7a4d00; box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
+      .card { margin-top: 1rem; border-radius: 22px; background: var(--surface); padding: 1rem; box-shadow: 0 10px 24px rgba(160,90,40,0.12); }
+      .card .meta { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--dim); }
+      .progress-track { margin-top: 0.75rem; height: 0.75rem; overflow: hidden; border-radius: 999px; background: #f6e7d2; }
+      .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(to right, #ffb25e, #ff7a59); }
+      .progress-text { margin: 0.375rem 0 0; font-size: 0.875rem; font-weight: 700; color: #8a5a3b; }
+      .btn-primary { margin-top: 0.75rem; width: 100%; min-height: 3.25rem; border-radius: 999px; background: var(--accent); padding: 0.75rem 1rem; font-size: 1.125rem; font-weight: 900; color: #fff; box-shadow: 0 10px 22px rgba(255,122,89,0.4); }
+      .btn-soft { margin-top: 0.5rem; width: 100%; min-height: 2.75rem; border-radius: 999px; background: #fff1e2; padding: 0.5rem 1rem; font-size: 1rem; font-weight: 900; color: #c2521f; }
+      .slot { display: none; }
+      @media (min-width: 640px) { .slot { display: block; } }
+      .slot-cover { display: flex; aspect-ratio: 3 / 4; width: 100%; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; border-radius: 8px 22px 22px 8px; border: 3px dashed rgba(74,123,166,0.35); background: #e2eefb; }
+      .slot-cover .slot-title { margin: 0; font-size: 1.5rem; font-weight: 900; color: #4a7ba6; }
+      .slot-cover .slot-sub { margin: 0; font-size: 1rem; font-weight: 700; color: #4a7ba6; }
+      .slot-card { margin-top: 1rem; border-radius: 22px; background: rgba(255,255,255,0.5); padding: 1rem; text-align: center; }
+      .slot-card p { margin: 0; font-size: 0.875rem; font-weight: 700; color: var(--dim); }
+      .plank { margin-top: 2rem; height: 1rem; border-radius: 999px; background: linear-gradient(to bottom, #e8b98a, #d69a63); box-shadow: 0 10px 18px rgba(160,90,40,0.25); }
+      .shelf-note { margin: 1.25rem 0 0; text-align: center; font-size: 0.875rem; font-weight: 700; color: var(--dim); }
+
+      /* ---------- reader ---------- */
+      .reader { margin: 0 auto; display: flex; flex-direction: column; width: 100%; max-width: 64rem; height: 100dvh; padding: 0 1rem calc(0.5rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      .topbar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0; }
+      .pill { display: flex; min-height: 2.75rem; flex-shrink: 0; align-items: center; gap: 0.25rem; border-radius: 999px; background: rgba(255,255,255,0.8); padding: 0.5rem 1rem 0.5rem 0.5rem; font-size: 1rem; font-weight: 700; white-space: nowrap; color: #8a5a3b; box-shadow: 0 2px 8px rgba(160,90,40,0.12); }
+      .pill.zhuyin { padding: 0.5rem 1rem; }
+      .pill.zhuyin.on { background: #ffe3d3; color: #c2521f; }
+      .pill.zhuyin.off { color: #9a7b68; }
+      .reader-title { margin: 0; font-weight: 900; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .reader-title .page-label { margin-left: 0.5rem; font-size: 0.875rem; font-weight: 700; color: var(--dim); }
+      .page-area { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+      .page-area img { flex: 1; min-height: 0; width: 100%; border-radius: 24px; object-fit: cover; box-shadow: 0 16px 36px rgba(160,90,40,0.22); }
+      .text-card { flex-shrink: 0; border-radius: 24px; background: var(--surface); padding: 1rem; box-shadow: 0 10px 28px rgba(160,90,40,0.12); }
+      .text-card .story-text { margin: 0; font-size: 25px; line-height: 1.85; font-weight: 700; }
+      .cover-page { padding: 0.5rem 0; text-align: center; }
+      .cover-page h1 { margin: 0; font-weight: 900; letter-spacing: 0.08em; }
+      .cover-page .sub { margin: 1rem 0 0; font-size: 1.25rem; font-weight: 700; color: #8a5a3b; }
+      .cover-page .hint { margin: 1.5rem 0 0; font-size: 1.125rem; color: var(--dim); }
+      @media (min-width: 768px) {
+        .page-area { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .page-area img { height: 100%; }
+        .text-card { align-self: center; padding: 1.75rem; }
+        .text-card .story-text { font-size: 30px; }
+        .cover-page { padding: 2rem 0; }
+      }
+      .dots { margin-top: 0.5rem; flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px; }
+      .dots button { display: flex; height: 1.75rem; width: 1.25rem; align-items: center; justify-content: center; padding: 0; }
+      .dots .dot { display: block; border-radius: 999px; transition: all 0.2s; }
+      .dots .dot.current { height: 0.75rem; width: 1.5rem; background: #ff7a59; }
+      .dots .dot.read { height: 0.625rem; width: 0.625rem; background: #ffc9a8; }
+      .dots .dot.unread { height: 0.625rem; width: 0.625rem; background: #ecd9c2; }
+      .controls { flex-shrink: 0; padding-top: 0.25rem; }
+      .controls-inner { margin: 0 auto; display: flex; max-width: 42rem; align-items: center; justify-content: space-between; gap: 0.5rem; }
+      .btn-nav { display: flex; height: 3.5rem; flex-shrink: 0; align-items: center; justify-content: center; gap: 2px; border-radius: 999px; padding: 0 0.75rem; font-size: 15px; font-weight: 900; white-space: nowrap; }
+      .btn-prev { background: #fff; color: #8a5a3b; box-shadow: 0 6px 16px rgba(160,90,40,0.18); }
+      .btn-prev:disabled { opacity: 0.35; }
+      .btn-next { background: var(--accent); color: #fff; box-shadow: 0 10px 22px rgba(255,122,89,0.4); }
+      .btn-quiz { background: #ffc53d; color: #7a4d00; box-shadow: 0 10px 22px rgba(255,197,61,0.5); }
+      .controls-mid { display: flex; align-items: center; gap: 0.5rem; }
+      .btn-play { display: flex; height: 4rem; width: 4rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; background: var(--accent); color: #fff; box-shadow: 0 10px 22px rgba(255,122,89,0.45); }
+      .btn-auto { min-height: 3rem; flex-shrink: 0; border-radius: 999px; padding: 0.5rem 0.75rem; font-size: 15px; font-weight: 900; white-space: nowrap; box-shadow: 0 6px 16px rgba(160,90,40,0.18); background: #fff; color: #5b8a5e; }
+      .btn-auto.on { background: #6fbf73; color: #fff; }
+
+      /* ---------- quiz ---------- */
+      .quiz { margin: 0 auto; width: 100%; max-width: 42rem; padding: 1.5rem 1rem 2.5rem; }
+      .quiz-top { display: flex; align-items: center; justify-content: space-between; }
+      .quiz-count { margin: 0; font-size: 1rem; font-weight: 900; color: #8a5a3b; }
+      .quiz-bars { margin-top: 1rem; display: flex; gap: 0.5rem; }
+      .quiz-bars span { height: 0.625rem; flex: 1; border-radius: 999px; background: #f0e2cf; }
+      .quiz-bars span.filled { background: #ffc53d; }
+      .quiz-card { margin-top: 1.25rem; border-radius: 28px; background: var(--surface); padding: 1.5rem; box-shadow: 0 10px 28px rgba(160,90,40,0.12); }
+      .quiz-card h1 { margin: 0; font-size: 28px; line-height: 1.35; font-weight: 900; }
+      .options { margin-top: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+      .option { min-height: 3.5rem; border-radius: 20px; padding: 0.75rem 1.25rem; text-align: left; font-size: 22px; font-weight: 900; box-shadow: 0 2px 8px rgba(160,90,40,0.1); background: #fff4e4; color: #6b4630; transition: background-color 0.2s, color 0.2s; }
+      .option.correct { background: #6fbf73; color: #fff; }
+      .option.wrong { background: #f6e7d2; color: #b89a7d; text-decoration: line-through; }
+      .option .tag { float: right; }
+      .feedback { margin-top: 1.25rem; min-height: 3rem; }
+      .feedback p { margin: 0; font-size: 1.125rem; font-weight: 900; }
+      .feedback .good { color: #4c8a50; }
+      .feedback .retry { color: #c2521f; }
+      .quiz-done { text-align: center; padding-top: 2.5rem; }
+      .quiz-done img { margin: 0 auto; width: 11rem; aspect-ratio: 1; border-radius: 28px; object-fit: cover; box-shadow: 0 12px 28px rgba(160,90,40,0.25); object-position: center 62%; }
+      .quiz-done h1 { margin: 1.5rem 0 0; font-size: 2.25rem; font-weight: 900; }
+      .stars { margin-top: 1.25rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+      .quiz-done .message { margin: 1rem 0 0; font-size: 1.25rem; font-weight: 700; color: #8a5a3b; }
+      .quiz-done .score { margin: 0.25rem 0 0; font-size: 1rem; font-weight: 700; color: var(--dim); }
+      .quiz-done .actions { margin: 2rem auto 0; display: flex; max-width: 24rem; flex-direction: column; gap: 0.75rem; }
+      .quiz-done .actions .btn-primary { margin-top: 0; }
+      .btn-shelf { min-height: 3.25rem; border-radius: 999px; background: #fff; padding: 0.75rem 1rem; font-size: 1.125rem; font-weight: 900; color: #8a5a3b; box-shadow: 0 6px 16px rgba(160,90,40,0.18); }
+
+      @keyframes page-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+      .page-in { animation: page-in 0.32s ease-out; }
+      @keyframes wiggle { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+      .wiggle { animation: wiggle 0.3s ease-in-out 2; }
+      @keyframes star-pop { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 70% { transform: scale(1.25) rotate(8deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
+      .star-pop { display: inline-flex; animation: star-pop 0.5s ease-out both; }
+      @media (prefers-reduced-motion: reduce) { .page-in, .wiggle, .star-pop { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <audio id="player" preload="auto"></audio>
+    <script>
+      "use strict";
+      var BOOK_VERSION = "v1.3";
+      var STORIES = [
+  {
+    id: "momotaro",
+    title: "桃太郎",
+    titleZhuyin: ["ㄊㄠˊ", "ㄊㄞˋ", "ㄌㄤˊ"],
+    subtitle: "從大桃子裡來的勇敢小男孩",
+    cover: "assets/momotaro/cover.jpg",
+    coverAlt: "桃太郎封面：桃太郎揮著手，身邊有大桃子、小狗、小猴子和雉雞",
+    "assets/audio/momotaro/cover.mp3": "assets/audio/momotaro/cover.mp3",
+    pages: [
+      {
+        image: "assets/momotaro/page-01.jpg",
+        audio: "assets/audio/momotaro/page-01.mp3",
+        alt: "老爺爺和老奶奶站在山邊小房子前的花園裡，開心地笑著",
+        tokens: ["從|ㄘㄨㄥˊ", "前|ㄑㄧㄢˊ", "，|", "有|ㄧㄡˇ", "一|ㄧˊ", "對|ㄉㄨㄟˋ", "老|ㄌㄠˇ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "和|ㄏㄢˋ", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "，|", "住|ㄓㄨˋ", "在|ㄗㄞˋ", "山|ㄕㄢ", "邊|ㄅㄧㄢ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "房|ㄈㄤˊ", "子|ㄗ˙", "裡|ㄌㄧˇ", "，|", "門|ㄇㄣˊ", "前|ㄑㄧㄢˊ", "有|ㄧㄡˇ", "一|ㄧˋ", "棵|ㄎㄜ", "桃|ㄊㄠˊ", "子|ㄗ˙", "樹|ㄕㄨˋ", "。|", "老|ㄌㄠˇ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "去|ㄑㄩˋ", "山|ㄕㄢ", "上|ㄕㄤˋ", "砍|ㄎㄢˇ", "柴|ㄔㄞˊ", "，|", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "在|ㄗㄞˋ", "家|ㄐㄧㄚ", "裡|ㄌㄧˇ", "種|ㄓㄨㄥˋ", "菜|ㄘㄞˋ", "、|", "洗|ㄒㄧˇ", "衣|ㄧ", "服|ㄈㄨˊ", "。|", "雖|ㄙㄨㄟ", "然|ㄖㄢˊ", "日|ㄖˋ", "子|ㄗ˙", "很|ㄏㄣˇ", "簡|ㄐㄧㄢˇ", "單|ㄉㄢ", "，|", "他|ㄊㄚ", "們|ㄇㄣ˙", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "都|ㄉㄡ", "笑|ㄒㄧㄠˋ", "呵|ㄏㄜ", "呵|ㄏㄜ˙", "的|ㄉㄜ˙", "，|", "過|ㄍㄨㄛˋ", "得|ㄉㄜ˙", "很|ㄏㄣˇ", "快|ㄎㄨㄞˋ", "樂|ㄌㄜˋ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-02.jpg",
+        audio: "assets/audio/momotaro/page-02.mp3",
+        alt: "老奶奶在河邊洗衣服，驚訝地看著一顆大桃子漂過來",
+        tokens: ["一|ㄧˋ", "天|ㄊㄧㄢ", "，|", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "去|ㄑㄩˋ", "河|ㄏㄜˊ", "邊|ㄅㄧㄢ", "洗|ㄒㄧˇ", "衣|ㄧ", "服|ㄈㄨˊ", "，|", "忽|ㄏㄨ", "然|ㄖㄢˊ", "聽|ㄊㄧㄥ", "見|ㄐㄧㄢˋ", "「|", "咚|ㄉㄨㄥ", "、|", "咚|ㄉㄨㄥ", "」|", "的|ㄉㄜ˙", "聲|ㄕㄥ", "音|ㄧㄣ", "。|", "河|ㄏㄜˊ", "水|ㄕㄨㄟˇ", "裡|ㄌㄧˇ", "漂|ㄆㄧㄠ", "來|ㄌㄞˊ", "一|ㄧˋ", "顆|ㄎㄜ", "好|ㄏㄠˇ", "大|ㄉㄚˋ", "好|ㄏㄠˇ", "大|ㄉㄚˋ", "的|ㄉㄜ˙", "桃|ㄊㄠˊ", "子|ㄗ˙", "，|", "比|ㄅㄧˇ", "籃|ㄌㄢˊ", "子|ㄗ˙", "還|ㄏㄞˊ", "要|ㄧㄠˋ", "大|ㄉㄚˋ", "！|", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "放|ㄈㄤˋ", "下|ㄒㄧㄚˋ", "衣|ㄧ", "服|ㄈㄨˊ", "，|", "睜|ㄓㄥ", "大|ㄉㄚˋ", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "說|ㄕㄨㄛ", "：|", "「|", "哇|ㄨㄚ", "，|", "這|ㄓㄜˋ", "顆|ㄎㄜ", "桃|ㄊㄠˊ", "子|ㄗ˙", "是|ㄕˋ", "從|ㄘㄨㄥˊ", "哪|ㄋㄚˇ", "裡|ㄌㄧˇ", "來|ㄌㄞˊ", "的|ㄉㄜ˙", "呀|ㄧㄚ˙", "？|", "」|"],
+      },
+      {
+        image: "assets/momotaro/page-03.jpg",
+        audio: "assets/audio/momotaro/page-03.mp3",
+        alt: "老爺爺和老奶奶在屋裡看著桌上的大桃子，正要切開它",
+        tokens: ["老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "把|ㄅㄚˇ", "桃|ㄊㄠˊ", "子|ㄗ˙", "抱|ㄅㄠˋ", "回|ㄏㄨㄟˊ", "家|ㄐㄧㄚ", "，|", "累|ㄌㄟˋ", "得|ㄉㄜ˙", "滿|ㄇㄢˇ", "頭|ㄊㄡˊ", "大|ㄉㄚˋ", "汗|ㄏㄢˋ", "，|", "坐|ㄗㄨㄛˋ", "在|ㄗㄞˋ", "椅|ㄧˇ", "子|ㄗ˙", "上|ㄕㄤˋ", "喘|ㄔㄨㄢˇ", "氣|ㄑㄧˋ", "。|", "老|ㄌㄠˇ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "摸|ㄇㄛ", "摸|ㄇㄛ˙", "桃|ㄊㄠˊ", "子|ㄗ˙", "，|", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "這|ㄓㄜˋ", "顆|ㄎㄜ", "桃|ㄊㄠˊ", "子|ㄗ˙", "真|ㄓㄣ", "大|ㄉㄚˋ", "，|", "一|ㄧˊ", "定|ㄉㄧㄥˋ", "很|ㄏㄣˇ", "甜|ㄊㄧㄢˊ", "，|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "一|ㄧˋ", "起|ㄑㄧˇ", "切|ㄑㄧㄝ", "開|ㄎㄞ", "來|ㄌㄞˊ", "吃|ㄔ", "吧|ㄅㄚ˙", "！|", "」|", "他|ㄊㄚ", "們|ㄇㄣ˙", "拿|ㄋㄚˊ", "起|ㄑㄧˇ", "刀|ㄉㄠ", "子|ㄗ˙", "，|", "正|ㄓㄥˋ", "要|ㄧㄠˋ", "切|ㄑㄧㄝ", "下|ㄒㄧㄚˋ", "去|ㄑㄩˋ", "的|ㄉㄜ˙", "時|ㄕˊ", "候|ㄏㄡˋ", "—|", "—|"],
+      },
+      {
+        image: "assets/momotaro/page-04.jpg",
+        audio: "assets/audio/momotaro/page-04.mp3",
+        alt: "大桃子打開了，裡面坐著一個可愛的小寶寶，老爺爺和老奶奶又驚又喜",
+        tokens: ["桃|ㄊㄠˊ", "子|ㄗ˙", "自|ㄗˋ", "己|ㄐㄧˇ", "打|ㄉㄚˇ", "開|ㄎㄞ", "了|ㄌㄜ˙", "！|", "裡|ㄌㄧˇ", "面|ㄇㄧㄢˋ", "坐|ㄗㄨㄛˋ", "著|ㄓㄜ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "可|ㄎㄜˇ", "愛|ㄞˋ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "寶|ㄅㄠˇ", "寶|ㄅㄠ˙", "，|", "臉|ㄌㄧㄢˇ", "圓|ㄩㄢˊ", "圓|ㄩㄢˊ", "的|ㄉㄜ˙", "，|", "揮|ㄏㄨㄟ", "著|ㄓㄜ˙", "小|ㄒㄧㄠˇ", "手|ㄕㄡˇ", "，|", "哭|ㄎㄨ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "大|ㄉㄚˋ", "聲|ㄕㄥ", "：|", "「|", "哇|ㄨㄚ", "—|", "—|", "哇|ㄨㄚ", "—|", "—|", "」|", "老|ㄌㄠˇ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "和|ㄏㄢˋ", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "又|ㄧㄡˋ", "驚|ㄐㄧㄥ", "訝|ㄧㄚˋ", "又|ㄧㄡˋ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "，|", "趕|ㄍㄢˇ", "快|ㄎㄨㄞˋ", "把|ㄅㄚˇ", "寶|ㄅㄠˇ", "寶|ㄅㄠ˙", "抱|ㄅㄠˋ", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "，|", "輕|ㄑㄧㄥ", "輕|ㄑㄧㄥ", "地|ㄉㄜ˙", "搖|ㄧㄠˊ", "呀|ㄧㄚ˙", "搖|ㄧㄠˊ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-05.jpg",
+        audio: "assets/audio/momotaro/page-05.mp3",
+        alt: "長大的桃太郎抱著一籃蔬菜，幫老爺爺和老奶奶做事",
+        tokens: ["他|ㄊㄚ", "們|ㄇㄣ˙", "幫|ㄅㄤ", "寶|ㄅㄠˇ", "寶|ㄅㄠ˙", "取|ㄑㄩˇ", "名|ㄇㄧㄥˊ", "叫|ㄐㄧㄠˋ", "「|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "」|", "，|", "把|ㄅㄚˇ", "他|ㄊㄚ", "當|ㄉㄤ", "成|ㄔㄥˊ", "自|ㄗˋ", "己|ㄐㄧˇ", "的|ㄉㄜ˙", "孩|ㄏㄞˊ", "子|ㄗ˙", "疼|ㄊㄥˊ", "愛|ㄞˋ", "，|", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "陪|ㄆㄟˊ", "他|ㄊㄚ", "玩|ㄨㄢˊ", "、|", "說|ㄕㄨㄛ", "故|ㄍㄨˋ", "事|ㄕˋ", "給|ㄍㄟˇ", "他|ㄊㄚ", "聽|ㄊㄧㄥ", "。|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "一|ㄧˋ", "天|ㄊㄧㄢ", "天|ㄊㄧㄢ", "長|ㄓㄤˇ", "大|ㄉㄚˋ", "，|", "力|ㄌㄧˋ", "氣|ㄑㄧˋ", "很|ㄏㄣˇ", "大|ㄉㄚˋ", "，|", "心|ㄒㄧㄣ", "地|ㄉㄜ˙", "又|ㄧㄡˋ", "善|ㄕㄢˋ", "良|ㄌㄧㄤˊ", "。|", "他|ㄊㄚ", "常|ㄔㄤˊ", "常|ㄔㄤˊ", "幫|ㄅㄤ", "老|ㄌㄠˇ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "砍|ㄎㄢˇ", "柴|ㄔㄞˊ", "，|", "也|ㄧㄝˇ", "幫|ㄅㄤ", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "提|ㄊㄧˊ", "水|ㄕㄨㄟˇ", "、|", "種|ㄓㄨㄥˋ", "菜|ㄘㄞˋ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-06.jpg",
+        audio: "assets/audio/momotaro/page-06.mp3",
+        alt: "村子裡的人站在空籃子和空推車旁，煩惱地告訴桃太郎東西不見了",
+        tokens: ["有|ㄧㄡˇ", "一|ㄧˋ", "天|ㄊㄧㄢ", "，|", "村|ㄘㄨㄣ", "子|ㄗ˙", "裡|ㄌㄧˇ", "的|ㄉㄜ˙", "人|ㄖㄣˊ", "跑|ㄆㄠˇ", "來|ㄌㄞˊ", "找|ㄓㄠˇ", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "，|", "每|ㄇㄟˇ", "個|ㄍㄜˋ", "人|ㄖㄣˊ", "都|ㄉㄡ", "很|ㄏㄣˇ", "煩|ㄈㄢˊ", "惱|ㄋㄠˇ", "，|", "眉|ㄇㄟˊ", "頭|ㄊㄡˊ", "皺|ㄓㄡˋ", "得|ㄉㄜ˙", "緊|ㄐㄧㄣˇ", "緊|ㄐㄧㄣˇ", "的|ㄉㄜ˙", "。|", "「|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "的|ㄉㄜ˙", "米|ㄇㄧˇ", "和|ㄏㄢˋ", "玩|ㄨㄢˊ", "具|ㄐㄩˋ", "都|ㄉㄡ", "不|ㄅㄨˊ", "見|ㄐㄧㄢˋ", "了|ㄌㄜ˙", "，|", "連|ㄌㄧㄢˊ", "新|ㄒㄧㄣ", "衣|ㄧ", "服|ㄈㄨˊ", "也|ㄧㄝˇ", "不|ㄅㄨˊ", "見|ㄐㄧㄢˋ", "了|ㄌㄜ˙", "！|", "」|", "一|ㄧˊ", "位|ㄨㄟˋ", "阿|ㄚ", "姨|ㄧˊ", "難|ㄋㄢˊ", "過|ㄍㄨㄛˋ", "地|ㄉㄜ˙", "說|ㄕㄨㄛ", "。|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "的|ㄉㄜ˙", "籃|ㄌㄢˊ", "子|ㄗ˙", "空|ㄎㄨㄥ", "空|ㄎㄨㄥ", "的|ㄉㄜ˙", "，|", "誰|ㄕㄟˊ", "也|ㄧㄝˇ", "不|ㄅㄨˋ", "知|ㄓ", "道|ㄉㄠˋ", "東|ㄉㄨㄥ", "西|ㄒㄧ", "去|ㄑㄩˋ", "了|ㄌㄜ˙", "哪|ㄋㄚˇ", "裡|ㄌㄧˇ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-07.jpg",
+        audio: "assets/audio/momotaro/page-07.mp3",
+        alt: "桃太郎指著遠方海上的小島，老爺爺和老奶奶在旁邊聽他說話",
+        tokens: ["桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "聽|ㄊㄧㄥ", "說|ㄕㄨㄛ", "，|", "遠|ㄩㄢˇ", "方|ㄈㄤ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "島|ㄉㄠˇ", "上|ㄕㄤˋ", "住|ㄓㄨˋ", "著|ㄓㄜ˙", "調|ㄊㄧㄠˊ", "皮|ㄆㄧˊ", "的|ㄉㄜ˙", "鬼|ㄍㄨㄟˇ", "，|", "他|ㄊㄚ", "們|ㄇㄣ˙", "常|ㄔㄤˊ", "常|ㄔㄤˊ", "偷|ㄊㄡ", "偷|ㄊㄡ", "跑|ㄆㄠˇ", "來|ㄌㄞˊ", "，|", "拿|ㄋㄚˊ", "走|ㄗㄡˇ", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "的|ㄉㄜ˙", "東|ㄉㄨㄥ", "西|ㄒㄧ", "。|", "他|ㄊㄚ", "握|ㄨㄛˋ", "緊|ㄐㄧㄣˇ", "拳|ㄑㄩㄢˊ", "頭|ㄊㄡˊ", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "要|ㄧㄠˋ", "去|ㄑㄩˋ", "小|ㄒㄧㄠˇ", "島|ㄉㄠˇ", "，|", "請|ㄑㄧㄥˇ", "他|ㄊㄚ", "們|ㄇㄣ˙", "把|ㄅㄚˇ", "東|ㄉㄨㄥ", "西|ㄒㄧ", "還|ㄏㄨㄢˊ", "回|ㄏㄨㄟˊ", "來|ㄌㄞˊ", "！|", "」|", "老|ㄌㄠˇ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "和|ㄏㄢˋ", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "雖|ㄙㄨㄟ", "然|ㄖㄢˊ", "擔|ㄉㄢ", "心|ㄒㄧㄣ", "，|", "還|ㄏㄞˊ", "是|ㄕˋ", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢˇ", "頭|ㄊㄡˊ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-08.jpg",
+        audio: "assets/audio/momotaro/page-08.mp3",
+        alt: "老奶奶把一包糰子交給桃太郎，老爺爺揮手道別",
+        tokens: ["老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "一|ㄧˊ", "大|ㄉㄚˋ", "早|ㄗㄠˇ", "就|ㄐㄧㄡˋ", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "，|", "做|ㄗㄨㄛˋ", "了|ㄌㄜ˙", "香|ㄒㄧㄤ", "噴|ㄆㄣ", "噴|ㄆㄣ", "的|ㄉㄜ˙", "糰|ㄊㄨㄢˊ", "子|ㄗ˙", "，|", "放|ㄈㄤˋ", "進|ㄐㄧㄣˋ", "小|ㄒㄧㄠˇ", "包|ㄅㄠ", "包|ㄅㄠ˙", "裡|ㄌㄧˇ", "。|", "「|", "帶|ㄉㄞˋ", "著|ㄓㄜ˙", "路|ㄌㄨˋ", "上|ㄕㄤˋ", "吃|ㄔ", "，|", "要|ㄧㄠˋ", "小|ㄒㄧㄠˇ", "心|ㄒㄧㄣ", "喔|ㄛ", "！|", "」|", "老|ㄌㄠˇ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "揮|ㄏㄨㄟ", "揮|ㄏㄨㄟ", "手|ㄕㄡˇ", "說|ㄕㄨㄛ", "：|", "「|", "早|ㄗㄠˇ", "點|ㄉㄧㄢˇ", "回|ㄏㄨㄟˊ", "來|ㄌㄞˊ", "，|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "在|ㄗㄞˋ", "家|ㄐㄧㄚ", "等|ㄉㄥˇ", "你|ㄋㄧˇ", "。|", "」|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "背|ㄅㄟ", "起|ㄑㄧˇ", "包|ㄅㄠ", "包|ㄅㄠ˙", "，|", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "揮|ㄏㄨㄟ", "揮|ㄏㄨㄟ", "手|ㄕㄡˇ", "，|", "大|ㄉㄚˋ", "步|ㄅㄨˋ", "出|ㄔㄨ", "發|ㄈㄚ", "了|ㄌㄜ˙", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-09.jpg",
+        audio: "assets/audio/momotaro/page-09.mp3",
+        alt: "桃太郎蹲下來，把一個糰子分給開心的小狗",
+        tokens: ["走|ㄗㄡˇ", "著|ㄓㄜ˙", "走|ㄗㄡˇ", "著|ㄓㄜ˙", "，|", "一|ㄧˋ", "隻|ㄓ", "小|ㄒㄧㄠˇ", "狗|ㄍㄡˇ", "從|ㄘㄨㄥˊ", "草|ㄘㄠˇ", "叢|ㄘㄨㄥˊ", "裡|ㄌㄧˇ", "跑|ㄆㄠˇ", "出|ㄔㄨ", "來|ㄌㄞˊ", "，|", "搖|ㄧㄠˊ", "著|ㄓㄜ˙", "尾|ㄨㄟˇ", "巴|ㄅㄚ˙", "，|", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "亮|ㄌㄧㄤˋ", "晶|ㄐㄧㄥ", "晶|ㄐㄧㄥ", "地|ㄉㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "，|", "給|ㄍㄟˇ", "我|ㄨㄛˇ", "一|ㄧˊ", "個|ㄍㄜˋ", "糰|ㄊㄨㄢˊ", "子|ㄗ˙", "，|", "我|ㄨㄛˇ", "就|ㄐㄧㄡˋ", "陪|ㄆㄟˊ", "你|ㄋㄧˇ", "去|ㄑㄩˋ", "！|", "」|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "分|ㄈㄣ", "給|ㄍㄟˇ", "他|ㄊㄚ", "一|ㄧˊ", "個|ㄍㄜˋ", "，|", "小|ㄒㄧㄠˇ", "狗|ㄍㄡˇ", "吃|ㄔ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "，|", "兩|ㄌㄧㄤˇ", "個|ㄍㄜˋ", "人|ㄖㄣˊ", "開|ㄎㄞ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "心|ㄒㄧㄣ", "一|ㄧˋ", "起|ㄑㄧˇ", "走|ㄗㄡˇ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-10.jpg",
+        audio: "assets/audio/momotaro/page-10.mp3",
+        alt: "小猴子從樹上跳下來，桃太郎舉起糰子分給牠，小狗在旁邊",
+        tokens: ["到|ㄉㄠˋ", "了|ㄌㄜ˙", "山|ㄕㄢ", "邊|ㄅㄧㄢ", "，|", "樹|ㄕㄨˋ", "上|ㄕㄤˋ", "跳|ㄊㄧㄠˋ", "下|ㄒㄧㄚˋ", "一|ㄧˋ", "隻|ㄓ", "小|ㄒㄧㄠˇ", "猴|ㄏㄡˊ", "子|ㄗ˙", "，|", "抓|ㄓㄨㄚ", "抓|ㄓㄨㄚ˙", "頭|ㄊㄡˊ", "，|", "笑|ㄒㄧㄠˋ", "嘻|ㄒㄧ", "嘻|ㄒㄧ˙", "地|ㄉㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "也|ㄧㄝˇ", "想|ㄒㄧㄤˇ", "去|ㄑㄩˋ", "！|", "我|ㄨㄛˇ", "會|ㄏㄨㄟˋ", "爬|ㄆㄚˊ", "樹|ㄕㄨˋ", "，|", "也|ㄧㄝˇ", "給|ㄍㄟˇ", "我|ㄨㄛˇ", "一|ㄧˊ", "個|ㄍㄜˋ", "糰|ㄊㄨㄢˊ", "子|ㄗ˙", "吧|ㄅㄚ˙", "！|", "」|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "把|ㄅㄚˇ", "糰|ㄊㄨㄢˊ", "子|ㄗ˙", "遞|ㄉㄧˋ", "給|ㄍㄟˇ", "他|ㄊㄚ", "，|", "小|ㄒㄧㄠˇ", "猴|ㄏㄡˊ", "子|ㄗ˙", "高|ㄍㄠ", "興|ㄒㄧㄥˋ", "得|ㄉㄜ˙", "翻|ㄈㄢ", "了|ㄌㄜ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "跟|ㄍㄣ", "斗|ㄉㄡˇ", "，|", "成|ㄔㄥˊ", "了|ㄌㄜ˙", "新|ㄒㄧㄣ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-11.jpg",
+        audio: "assets/audio/momotaro/page-11.mp3",
+        alt: "雉雞從天上飛下來，桃太郎帶著小狗和小猴子往海邊走",
+        tokens: ["天|ㄊㄧㄢ", "上|ㄕㄤˋ", "飛|ㄈㄟ", "來|ㄌㄞˊ", "一|ㄧˋ", "隻|ㄓ", "漂|ㄆㄧㄠˋ", "亮|ㄌㄧㄤˋ", "的|ㄉㄜ˙", "雉|ㄓˋ", "雞|ㄐㄧ", "，|", "羽|ㄩˇ", "毛|ㄇㄠˊ", "紅|ㄏㄨㄥˊ", "紅|ㄏㄨㄥˊ", "綠|ㄌㄩˋ", "綠|ㄌㄩˋ", "的|ㄉㄜ˙", "，|", "拍|ㄆㄞ", "拍|ㄆㄞ˙", "翅|ㄔˋ", "膀|ㄅㄤˇ", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "飛|ㄈㄟ", "得|ㄉㄜ˙", "高|ㄍㄠ", "，|", "可|ㄎㄜˇ", "以|ㄧˇ", "幫|ㄅㄤ", "你|ㄋㄧˇ", "們|ㄇㄣ˙", "看|ㄎㄢˋ", "路|ㄌㄨˋ", "！|", "」|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "分|ㄈㄣ", "給|ㄍㄟˇ", "他|ㄊㄚ", "一|ㄧˊ", "個|ㄍㄜˋ", "糰|ㄊㄨㄢˊ", "子|ㄗ˙", "，|", "雉|ㄓˋ", "雞|ㄐㄧ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "地|ㄉㄜ˙", "叫|ㄐㄧㄠˋ", "了|ㄌㄜ˙", "兩|ㄌㄧㄤˇ", "聲|ㄕㄥ", "。|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "排|ㄆㄞˊ", "成|ㄔㄥˊ", "一|ㄧˊ", "隊|ㄉㄨㄟˋ", "，|", "一|ㄧˋ", "起|ㄑㄧˇ", "往|ㄨㄤˇ", "海|ㄏㄞˇ", "邊|ㄅㄧㄢ", "走|ㄗㄡˇ", "去|ㄑㄩˋ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-12.jpg",
+        audio: "assets/audio/momotaro/page-12.mp3",
+        alt: "桃太郎划著小船，帶小狗、小猴子和雉雞往小島前進",
+        tokens: ["海|ㄏㄞˇ", "邊|ㄅㄧㄢ", "停|ㄊㄧㄥˊ", "著|ㄓㄜ˙", "一|ㄧˋ", "艘|ㄙㄠ", "小|ㄒㄧㄠˇ", "船|ㄔㄨㄢˊ", "，|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "一|ㄧˋ", "起|ㄑㄧˇ", "坐|ㄗㄨㄛˋ", "上|ㄕㄤˋ", "去|ㄑㄩˋ", "，|", "小|ㄒㄧㄠˇ", "狗|ㄍㄡˇ", "坐|ㄗㄨㄛˋ", "在|ㄗㄞˋ", "最|ㄗㄨㄟˋ", "前|ㄑㄧㄢˊ", "面|ㄇㄧㄢˋ", "。|", "海|ㄏㄞˇ", "浪|ㄌㄤˋ", "輕|ㄑㄧㄥ", "輕|ㄑㄧㄥ", "搖|ㄧㄠˊ", "，|", "小|ㄒㄧㄠˇ", "船|ㄔㄨㄢˊ", "慢|ㄇㄢˋ", "慢|ㄇㄢˋ", "往|ㄨㄤˇ", "前|ㄑㄧㄢˊ", "走|ㄗㄡˇ", "，|", "小|ㄒㄧㄠˇ", "猴|ㄏㄡˊ", "子|ㄗ˙", "指|ㄓˇ", "著|ㄓㄜ˙", "前|ㄑㄧㄢˊ", "面|ㄇㄧㄢˋ", "大|ㄉㄚˋ", "叫|ㄐㄧㄠˋ", "：|", "「|", "看|ㄎㄢˋ", "！|", "小|ㄒㄧㄠˇ", "島|ㄉㄠˇ", "就|ㄐㄧㄡˋ", "在|ㄗㄞˋ", "那|ㄋㄚˋ", "裡|ㄌㄧˇ", "！|", "」|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "握|ㄨㄛˋ", "著|ㄓㄜ˙", "槳|ㄐㄧㄤˇ", "，|", "用|ㄩㄥˋ", "力|ㄌㄧˋ", "往|ㄨㄤˇ", "前|ㄑㄧㄢˊ", "划|ㄏㄨㄚˊ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-13.jpg",
+        audio: "assets/audio/momotaro/page-13.mp3",
+        alt: "桃太郎和朋友們來到小島，調皮的鬼雙手合十說對不起",
+        tokens: ["他|ㄊㄚ", "們|ㄇㄣ˙", "來|ㄌㄞˊ", "到|ㄉㄠˋ", "鬼|ㄍㄨㄟˇ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "島|ㄉㄠˇ", "，|", "鬼|ㄍㄨㄟˇ", "們|ㄇㄣ˙", "正|ㄓㄥˋ", "在|ㄗㄞˋ", "吃|ㄔ", "東|ㄉㄨㄥ", "西|ㄒㄧ", "，|", "看|ㄎㄢˋ", "見|ㄐㄧㄢˋ", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "，|", "嚇|ㄒㄧㄚˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "跳|ㄊㄧㄠˋ", "，|", "趕|ㄍㄢˇ", "快|ㄎㄨㄞˋ", "雙|ㄕㄨㄤ", "手|ㄕㄡˇ", "合|ㄏㄜˊ", "十|ㄕˊ", "說|ㄕㄨㄛ", "：|", "「|", "對|ㄉㄨㄟˋ", "不|ㄅㄨˋ", "起|ㄑㄧˇ", "，|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "不|ㄅㄨˋ", "該|ㄍㄞ", "拿|ㄋㄚˊ", "別|ㄅㄧㄝˊ", "人|ㄖㄣˊ", "的|ㄉㄜ˙", "東|ㄉㄨㄥ", "西|ㄒㄧ", "！|", "」|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "說|ㄕㄨㄛ", "：|", "「|", "知|ㄓ", "道|ㄉㄠˋ", "錯|ㄘㄨㄛˋ", "了|ㄌㄜ˙", "就|ㄐㄧㄡˋ", "好|ㄏㄠˇ", "，|", "快|ㄎㄨㄞˋ", "把|ㄅㄚˇ", "東|ㄉㄨㄥ", "西|ㄒㄧ", "還|ㄏㄨㄢˊ", "給|ㄍㄟˇ", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "吧|ㄅㄚ˙", "。|", "」|"],
+      },
+      {
+        image: "assets/momotaro/page-14.jpg",
+        audio: "assets/audio/momotaro/page-14.mp3",
+        alt: "鬼們把玩具和食物搬上推車，和桃太郎一起分享糰子",
+        tokens: ["鬼|ㄍㄨㄟˇ", "們|ㄇㄣ˙", "把|ㄅㄚˇ", "米|ㄇㄧˇ", "、|", "玩|ㄨㄢˊ", "具|ㄐㄩˋ", "和|ㄏㄢˋ", "衣|ㄧ", "服|ㄈㄨˊ", "都|ㄉㄡ", "搬|ㄅㄢ", "上|ㄕㄤˋ", "推|ㄊㄨㄟ", "車|ㄔㄜ", "，|", "裝|ㄓㄨㄤ", "得|ㄉㄜ˙", "滿|ㄇㄢˇ", "滿|ㄇㄢˇ", "的|ㄉㄜ˙", "，|", "還|ㄏㄞˊ", "請|ㄑㄧㄥˇ", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "和|ㄏㄢˋ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "們|ㄇㄣ˙", "一|ㄧˋ", "起|ㄑㄧˇ", "吃|ㄔ", "糰|ㄊㄨㄢˊ", "子|ㄗ˙", "。|", "「|", "以|ㄧˇ", "後|ㄏㄡˋ", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "做|ㄗㄨㄛˋ", "好|ㄏㄠˇ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "，|", "不|ㄅㄨˊ", "再|ㄗㄞˋ", "拿|ㄋㄚˊ", "別|ㄅㄧㄝˊ", "人|ㄖㄣˊ", "的|ㄉㄜ˙", "東|ㄉㄨㄥ", "西|ㄒㄧ", "了|ㄌㄜ˙", "。|", "」|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "一|ㄧˋ", "起|ㄑㄧˇ", "笑|ㄒㄧㄠˋ", "，|", "島|ㄉㄠˇ", "上|ㄕㄤˋ", "變|ㄅㄧㄢˋ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "熱|ㄖㄜˋ", "鬧|ㄋㄠˋ", "。|"],
+      },
+      {
+        image: "assets/momotaro/page-15.jpg",
+        audio: "assets/audio/momotaro/page-15.mp3",
+        alt: "桃太郎回家抱著老爺爺和老奶奶，朋友們和一車禮物在旁邊，夕陽好溫暖",
+        tokens: ["桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "帶|ㄉㄞˋ", "著|ㄓㄜ˙", "滿|ㄇㄢˇ", "車|ㄔㄜ", "的|ㄉㄜ˙", "禮|ㄌㄧˇ", "物|ㄨˋ", "回|ㄏㄨㄟˊ", "家|ㄐㄧㄚ", "，|", "村|ㄘㄨㄣ", "子|ㄗ˙", "裡|ㄌㄧˇ", "的|ㄉㄜ˙", "人|ㄖㄣˊ", "都|ㄉㄡ", "跑|ㄆㄠˇ", "出|ㄔㄨ", "來|ㄌㄞˊ", "迎|ㄧㄥˊ", "接|ㄐㄧㄝ", "，|", "把|ㄅㄚˇ", "東|ㄉㄨㄥ", "西|ㄒㄧ", "分|ㄈㄣ", "給|ㄍㄟˇ", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "。|", "老|ㄌㄠˇ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "和|ㄏㄢˋ", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "抱|ㄅㄠˋ", "著|ㄓㄜ˙", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "，|", "笑|ㄒㄧㄠˋ", "得|ㄉㄜ˙", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "都|ㄉㄡ", "瞇|ㄇㄧ", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "。|", "「|", "你|ㄋㄧˇ", "平|ㄆㄧㄥˊ", "安|ㄢ", "回|ㄏㄨㄟˊ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "，|", "真|ㄓㄣ", "是|ㄕˋ", "太|ㄊㄞˋ", "好|ㄏㄠˇ", "了|ㄌㄜ˙", "！|", "」|"],
+      },
+      {
+        image: "assets/momotaro/page-16.jpg",
+        audio: "assets/audio/momotaro/page-16.mp3",
+        alt: "大家在開滿花的桃子樹下野餐，桃太郎和老爺爺、老奶奶、動物朋友們開心吃桃子和糰子",
+        tokens: ["從|ㄘㄨㄥˊ", "此|ㄘˇ", "以|ㄧˇ", "後|ㄏㄡˋ", "，|", "鬼|ㄍㄨㄟˇ", "們|ㄇㄣ˙", "常|ㄔㄤˊ", "常|ㄔㄤˊ", "來|ㄌㄞˊ", "村|ㄘㄨㄣ", "子|ㄗ˙", "裡|ㄌㄧˇ", "幫|ㄅㄤ", "忙|ㄇㄤˊ", "搬|ㄅㄢ", "東|ㄉㄨㄥ", "西|ㄒㄧ", "、|", "種|ㄓㄨㄥˋ", "菜|ㄘㄞˋ", "，|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "在|ㄗㄞˋ", "桃|ㄊㄠˊ", "子|ㄗ˙", "樹|ㄕㄨˋ", "下|ㄒㄧㄚˋ", "一|ㄧˋ", "起|ㄑㄧˇ", "野|ㄧㄝˇ", "餐|ㄘㄢ", "、|", "說|ㄕㄨㄛ", "故|ㄍㄨˋ", "事|ㄕˋ", "。|", "桃|ㄊㄠˊ", "太|ㄊㄞˋ", "郎|ㄌㄤˊ", "和|ㄏㄢˋ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "們|ㄇㄣ˙", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "都|ㄉㄡ", "開|ㄎㄞ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "心|ㄒㄧㄣ", "，|", "村|ㄘㄨㄣ", "子|ㄗ˙", "裡|ㄌㄧˇ", "充|ㄔㄨㄥ", "滿|ㄇㄢˇ", "了|ㄌㄜ˙", "笑|ㄒㄧㄠˋ", "聲|ㄕㄥ", "，|", "過|ㄍㄨㄛˋ", "著|ㄓㄜ˙", "幸|ㄒㄧㄥˋ", "福|ㄈㄨˊ", "的|ㄉㄜ˙", "日|ㄖˋ", "子|ㄗ˙", "。|"],
+      },
+    ],
+    quiz: [
+      {
+        question: "桃太郎是從哪裡來的？",
+        options: ["大桃子裡", "大西瓜裡", "大蘋果裡"],
+        answer: 0,
+        praise: "答對了！桃太郎是從大桃子裡出來的。",
+      },
+      {
+        question: "村子裡的人為什麼很煩惱？",
+        options: ["天氣太熱了", "東西不見了", "桃子太大了"],
+        answer: 1,
+        praise: "沒錯，他們的米和玩具都不見了。",
+      },
+      {
+        question: "老奶奶幫桃太郎準備了什麼？",
+        options: ["糖果", "糰子", "麵包"],
+        answer: 1,
+        praise: "沒錯，是香噴噴的糰子！",
+      },
+      {
+        question: "誰陪桃太郎一起去小島？",
+        options: ["小貓和小鳥", "只有小狗", "小狗、小猴子和雉雞"],
+        answer: 2,
+        praise: "對了！三個好朋友一起坐小船去。",
+      },
+      {
+        question: "最後，鬼們做了什麼？",
+        options: ["把東西還回來，做朋友", "躲起來不見了", "跑到山上去了"],
+        answer: 0,
+        praise: "答對了！大家變成了好朋友。",
+      },
+    ],
+  },
+  {
+    id: "pinocchio",
+    title: "小木偶",
+    titleZhuyin: ["ㄒㄧㄠˇ", "ㄇㄨˋ", "ㄡˇ"],
+    subtitle: "說謊鼻子會變長的小木偶",
+    cover: "assets/pinocchio/cover.jpg",
+    coverAlt: "小木偶封面：小木偶揮著手，蓋佩托爺爺在玩具工作坊裡笑著",
+    "assets/audio/momotaro/cover.mp3": "assets/audio/pinocchio/cover.mp3",
+    pages: [
+      {
+        image: "assets/pinocchio/page-01.jpg",
+        audio: "assets/audio/pinocchio/page-01.mp3",
+        alt: "蓋佩托爺爺在玩具工作坊裡，笑著拿著剛做好的木頭小鴨",
+        tokens: ["從|ㄘㄨㄥˊ", "前|ㄑㄧㄢˊ", "，|", "在|ㄗㄞˋ", "一|ㄧˊ", "個|ㄍㄜˋ", "小|ㄒㄧㄠˇ", "鎮|ㄓㄣˋ", "上|ㄕㄤˋ", "，|", "有|ㄧㄡˇ", "一|ㄧˊ", "位|ㄨㄟˋ", "老|ㄌㄠˇ", "木|ㄇㄨˋ", "匠|ㄐㄧㄤˋ", "，|", "叫|ㄐㄧㄠˋ", "做|ㄗㄨㄛˋ", "蓋|ㄍㄞˋ", "佩|ㄆㄟˋ", "托|ㄊㄨㄛ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "。|", "他|ㄊㄚ", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "在|ㄗㄞˋ", "工|ㄍㄨㄥ", "作|ㄗㄨㄛˋ", "坊|ㄈㄤ", "裡|ㄌㄧˇ", "做|ㄗㄨㄛˋ", "木|ㄇㄨˋ", "頭|ㄊㄡˊ", "玩|ㄨㄢˊ", "具|ㄐㄩˋ", "，|", "有|ㄧㄡˇ", "小|ㄒㄧㄠˇ", "馬|ㄇㄚˇ", "、|", "小|ㄒㄧㄠˇ", "鴨|ㄧㄚ", "子|ㄗ˙", "，|", "還|ㄏㄞˊ", "有|ㄧㄡˇ", "小|ㄒㄧㄠˇ", "火|ㄏㄨㄛˇ", "車|ㄔㄜ", "。|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "把|ㄅㄚˇ", "玩|ㄨㄢˊ", "具|ㄐㄩˋ", "送|ㄙㄨㄥˋ", "給|ㄍㄟˇ", "小|ㄒㄧㄠˇ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "，|", "看|ㄎㄢˋ", "到|ㄉㄠˋ", "他|ㄊㄚ", "們|ㄇㄣ˙", "開|ㄎㄞ", "心|ㄒㄧㄣ", "地|ㄉㄜ˙", "笑|ㄒㄧㄠˋ", "，|", "自|ㄗˋ", "己|ㄐㄧˇ", "也|ㄧㄝˇ", "跟|ㄍㄣ", "著|ㄓㄜ˙", "笑|ㄒㄧㄠˋ", "，|", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "瞇|ㄇㄧ", "成|ㄔㄥˊ", "一|ㄧˋ", "條|ㄊㄧㄠˊ", "線|ㄒㄧㄢˋ", "。|"],
+      },
+      {
+        image: "assets/pinocchio/page-02.jpg",
+        audio: "assets/audio/pinocchio/page-02.mp3",
+        alt: "爺爺在工作桌前，細心完成坐在桌上的小木偶",
+        tokens: ["一|ㄧˋ", "天|ㄊㄧㄢ", "，|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "找|ㄓㄠˇ", "到|ㄉㄠˋ", "一|ㄧˊ", "塊|ㄎㄨㄞˋ", "會|ㄏㄨㄟˋ", "笑|ㄒㄧㄠˋ", "的|ㄉㄜ˙", "木|ㄇㄨˋ", "頭|ㄊㄡˊ", "，|", "用|ㄩㄥˋ", "它|ㄊㄚ", "做|ㄗㄨㄛˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "。|", "木|ㄇㄨˋ", "偶|ㄡˇ", "有|ㄧㄡˇ", "圓|ㄩㄢˊ", "圓|ㄩㄢˊ", "的|ㄉㄜ˙", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "、|", "小|ㄒㄧㄠˇ", "小|ㄒㄧㄠˇ", "的|ㄉㄜ˙", "鼻|ㄅㄧˊ", "子|ㄗ˙", "，|", "還|ㄏㄞˊ", "有|ㄧㄡˇ", "會|ㄏㄨㄟˋ", "動|ㄉㄨㄥˋ", "的|ㄉㄜ˙", "手|ㄕㄡˇ", "和|ㄏㄢˋ", "腳|ㄐㄧㄠˇ", "。|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "輕|ㄑㄧㄥ", "輕|ㄑㄧㄥ", "摸|ㄇㄛ", "摸|ㄇㄛ˙", "他|ㄊㄚ", "的|ㄉㄜ˙", "頭|ㄊㄡˊ", "，|", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "你|ㄋㄧˇ", "真|ㄓㄣ", "可|ㄎㄜˇ", "愛|ㄞˋ", "，|", "要|ㄧㄠˋ", "是|ㄕˋ", "會|ㄏㄨㄟˋ", "說|ㄕㄨㄛ", "話|ㄏㄨㄚˋ", "就|ㄐㄧㄡˋ", "好|ㄏㄠˇ", "了|ㄌㄜ˙", "。|", "」|"],
+      },
+      {
+        image: "assets/pinocchio/page-03.jpg",
+        audio: "assets/audio/pinocchio/page-03.mp3",
+        alt: "小木偶醒來了，開心揮手叫爺爺，爺爺又驚又喜",
+        tokens: ["忽|ㄏㄨ", "然|ㄖㄢˊ", "，|", "木|ㄇㄨˋ", "偶|ㄡˇ", "眨|ㄓㄚˇ", "了|ㄌㄜ˙", "眨|ㄓㄚˇ", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "，|", "伸|ㄕㄣ", "伸|ㄕㄣ", "手|ㄕㄡˇ", "、|", "踢|ㄊㄧ", "踢|ㄊㄧ", "腳|ㄐㄧㄠˇ", "，|", "揮|ㄏㄨㄟ", "著|ㄓㄜ˙", "手|ㄕㄡˇ", "大|ㄉㄚˋ", "叫|ㄐㄧㄠˋ", "：|", "「|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "！|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "！|", "」|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "嚇|ㄒㄧㄚˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "跳|ㄊㄧㄠˋ", "，|", "接|ㄐㄧㄝ", "著|ㄓㄜ˙", "開|ㄎㄞ", "心|ㄒㄧㄣ", "得|ㄉㄜ˙", "哈|ㄏㄚ", "哈|ㄏㄚ˙", "大|ㄉㄚˋ", "笑|ㄒㄧㄠˋ", "。|", "「|", "你|ㄋㄧˇ", "活|ㄏㄨㄛˊ", "過|ㄍㄨㄛˋ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "！|", "你|ㄋㄧˇ", "就|ㄐㄧㄡˋ", "叫|ㄐㄧㄠˋ", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "吧|ㄅㄚ˙", "！|", "」|", "兩|ㄌㄧㄤˇ", "個|ㄍㄜˋ", "人|ㄖㄣˊ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "地|ㄉㄜ˙", "抱|ㄅㄠˋ", "在|ㄗㄞˋ", "一|ㄧˋ", "起|ㄑㄧˇ", "。|"],
+      },
+      {
+        image: "assets/pinocchio/page-04.jpg",
+        audio: "assets/audio/pinocchio/page-04.mp3",
+        alt: "爺爺幫背著書包的小木偶整理衣服，送他去上學",
+        tokens: ["爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "幫|ㄅㄤ", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "做|ㄗㄨㄛˋ", "新|ㄒㄧㄣ", "衣|ㄧ", "服|ㄈㄨˊ", "，|", "還|ㄏㄞˊ", "買|ㄇㄞˇ", "了|ㄌㄜ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "新|ㄒㄧㄣ", "書|ㄕㄨ", "包|ㄅㄠ", "，|", "牽|ㄑㄧㄢ", "著|ㄓㄜ˙", "他|ㄊㄚ", "的|ㄉㄜ˙", "手|ㄕㄡˇ", "送|ㄙㄨㄥˋ", "他|ㄊㄚ", "去|ㄑㄩˋ", "上|ㄕㄤˋ", "學|ㄒㄩㄝˊ", "。|", "出|ㄔㄨ", "門|ㄇㄣˊ", "前|ㄑㄧㄢˊ", "，|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "摸|ㄇㄛ", "摸|ㄇㄛ˙", "他|ㄊㄚ", "的|ㄉㄜ˙", "頭|ㄊㄡˊ", "說|ㄕㄨㄛ", "：|", "「|", "要|ㄧㄠˋ", "做|ㄗㄨㄛˋ", "個|ㄍㄜˋ", "誠|ㄔㄥˊ", "實|ㄕˊ", "的|ㄉㄜ˙", "好|ㄏㄠˇ", "孩|ㄏㄞˊ", "子|ㄗ˙", "，|", "說|ㄕㄨㄛ", "真|ㄓㄣ", "話|ㄏㄨㄚˋ", "喔|ㄛ", "！|", "」|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢˇ", "頭|ㄊㄡˊ", "，|", "跑|ㄆㄠˇ", "出|ㄔㄨ", "門|ㄇㄣˊ", "去|ㄑㄩˋ", "。|"],
+      },
+      {
+        image: "assets/pinocchio/page-05.jpg",
+        audio: "assets/audio/pinocchio/page-05.mp3",
+        alt: "背著書包的小木偶走在街上，好奇地看著遠處的木偶戲帳篷，音符飄在空中",
+        tokens: ["走|ㄗㄡˇ", "到|ㄉㄠˋ", "街|ㄐㄧㄝ", "口|ㄎㄡˇ", "，|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "聽|ㄊㄧㄥ", "見|ㄐㄧㄢˋ", "好|ㄏㄠˇ", "聽|ㄊㄧㄥ", "的|ㄉㄜ˙", "音|ㄧㄣ", "樂|ㄩㄝˋ", "，|", "叮|ㄉㄧㄥ", "叮|ㄉㄧㄥ", "咚|ㄉㄨㄥ", "咚|ㄉㄨㄥ", "的|ㄉㄜ˙", "，|", "還|ㄏㄞˊ", "有|ㄧㄡˇ", "小|ㄒㄧㄠˇ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "的|ㄉㄜ˙", "笑|ㄒㄧㄠˋ", "聲|ㄕㄥ", "。|", "遠|ㄩㄢˇ", "遠|ㄩㄢˇ", "的|ㄉㄜ˙", "地|ㄉㄧˋ", "方|ㄈㄤ", "有|ㄧㄡˇ", "一|ㄧˊ", "座|ㄗㄨㄛˋ", "彩|ㄘㄞˇ", "色|ㄙㄜˋ", "的|ㄉㄜ˙", "帳|ㄓㄤˋ", "篷|ㄆㄥˊ", "，|", "門|ㄇㄣˊ", "口|ㄎㄡˇ", "站|ㄓㄢˋ", "著|ㄓㄜ˙", "好|ㄏㄠˇ", "多|ㄉㄨㄛ", "人|ㄖㄣˊ", "。|", "「|", "哇|ㄨㄚ", "，|", "好|ㄏㄠˇ", "熱|ㄖㄜˋ", "鬧|ㄋㄠˋ", "呀|ㄧㄚ˙", "！|", "」|", "他|ㄊㄚ", "的|ㄉㄜ˙", "腳|ㄐㄧㄠˇ", "步|ㄅㄨˋ", "慢|ㄇㄢˋ", "慢|ㄇㄢˋ", "停|ㄊㄧㄥˊ", "了|ㄌㄜ˙", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "。|"],
+      },
+      {
+        image: "assets/pinocchio/page-06.jpg",
+        audio: "assets/audio/pinocchio/page-06.mp3",
+        alt: "小木偶坐在草地上，著迷地看著熱鬧的木偶戲，書包放在旁邊",
+        tokens: ["小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "忘|ㄨㄤˋ", "了|ㄌㄜ˙", "上|ㄕㄤˋ", "學|ㄒㄩㄝˊ", "，|", "把|ㄅㄚˇ", "書|ㄕㄨ", "包|ㄅㄠ", "放|ㄈㄤˋ", "在|ㄗㄞˋ", "一|ㄧˋ", "邊|ㄅㄧㄢ", "，|", "跑|ㄆㄠˇ", "去|ㄑㄩˋ", "看|ㄎㄢˋ", "木|ㄇㄨˋ", "偶|ㄡˇ", "戲|ㄒㄧˋ", "。|", "台|ㄊㄞˊ", "上|ㄕㄤˋ", "的|ㄉㄜ˙", "木|ㄇㄨˋ", "偶|ㄡˇ", "又|ㄧㄡˋ", "唱|ㄔㄤˋ", "又|ㄧㄡˋ", "跳|ㄊㄧㄠˋ", "，|", "還|ㄏㄞˊ", "會|ㄏㄨㄟˋ", "翻|ㄈㄢ", "跟|ㄍㄣ", "斗|ㄉㄡˇ", "，|", "台|ㄊㄞˊ", "下|ㄒㄧㄚˋ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "拍|ㄆㄞ", "手|ㄕㄡˇ", "大|ㄉㄚˋ", "笑|ㄒㄧㄠˋ", "。|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "看|ㄎㄢˋ", "得|ㄉㄜ˙", "入|ㄖㄨˋ", "迷|ㄇㄧˊ", "，|", "一|ㄧˋ", "場|ㄔㄤˇ", "接|ㄐㄧㄝ", "著|ㄓㄜ˙", "一|ㄧˋ", "場|ㄔㄤˇ", "，|", "玩|ㄨㄢˊ", "到|ㄉㄠˋ", "太|ㄊㄞˋ", "陽|ㄧㄤˊ", "下|ㄒㄧㄚˋ", "山|ㄕㄢ", "，|", "天|ㄊㄧㄢ", "都|ㄉㄡ", "黑|ㄏㄟ", "了|ㄌㄜ˙", "。|"],
+      },
+      {
+        image: "assets/pinocchio/page-07.jpg",
+        audio: "assets/audio/pinocchio/page-07.mp3",
+        alt: "夜晚的街道上，小木偶摸著肚子，疲倦地走回家，月亮和街燈亮著",
+        tokens: ["回|ㄏㄨㄟˊ", "家|ㄐㄧㄚ", "的|ㄉㄜ˙", "路|ㄌㄨˋ", "上|ㄕㄤˋ", "，|", "月|ㄩㄝˋ", "亮|ㄌㄧㄤˋ", "出|ㄔㄨ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "，|", "街|ㄐㄧㄝ", "燈|ㄉㄥ", "一|ㄧˋ", "盞|ㄓㄢˇ", "一|ㄧˋ", "盞|ㄓㄢˇ", "亮|ㄌㄧㄤˋ", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "。|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "的|ㄉㄜ˙", "肚|ㄉㄨˋ", "子|ㄗ˙", "咕|ㄍㄨ", "嚕|ㄌㄨ", "咕|ㄍㄨ", "嚕|ㄌㄨ", "叫|ㄐㄧㄠˋ", "，|", "腳|ㄐㄧㄠˇ", "也|ㄧㄝˇ", "好|ㄏㄠˇ", "痠|ㄙㄨㄢ", "，|", "走|ㄗㄡˇ", "得|ㄉㄜ˙", "慢|ㄇㄢˋ", "慢|ㄇㄢˋ", "的|ㄉㄜ˙", "。|", "他|ㄊㄚ", "低|ㄉㄧ", "著|ㄓㄜ˙", "頭|ㄊㄡˊ", "想|ㄒㄧㄤˇ", "：|", "「|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "一|ㄧˊ", "定|ㄉㄧㄥˋ", "很|ㄏㄣˇ", "擔|ㄉㄢ", "心|ㄒㄧㄣ", "，|", "我|ㄨㄛˇ", "該|ㄍㄞ", "怎|ㄗㄣˇ", "麼|ㄇㄜ˙", "跟|ㄍㄣ", "他|ㄊㄚ", "說|ㄕㄨㄛ", "呢|ㄋㄜ˙", "？|", "」|"],
+      },
+      {
+        image: "assets/pinocchio/page-08.jpg",
+        audio: "assets/audio/pinocchio/page-08.mp3",
+        alt: "傍晚的石板路上，小木偶遇見拿著星星魔法棒的仙女姐姐",
+        tokens: ["就|ㄐㄧㄡˋ", "在|ㄗㄞˋ", "這|ㄓㄜˋ", "時|ㄕˊ", "候|ㄏㄡˋ", "，|", "一|ㄧˊ", "位|ㄨㄟˋ", "仙|ㄒㄧㄢ", "女|ㄋㄩˇ", "姐|ㄐㄧㄝˇ", "姐|ㄐㄧㄝ˙", "出|ㄔㄨ", "現|ㄒㄧㄢˋ", "了|ㄌㄜ˙", "，|", "穿|ㄔㄨㄢ", "著|ㄓㄜ˙", "亮|ㄌㄧㄤˋ", "晶|ㄐㄧㄥ", "晶|ㄐㄧㄥ", "的|ㄉㄜ˙", "裙|ㄑㄩㄣˊ", "子|ㄗ˙", "，|", "手|ㄕㄡˇ", "裡|ㄌㄧˇ", "拿|ㄋㄚˊ", "著|ㄓㄜ˙", "星|ㄒㄧㄥ", "星|ㄒㄧㄥ", "魔|ㄇㄛˊ", "法|ㄈㄚˇ", "棒|ㄅㄤˋ", "。|", "她|ㄊㄚ", "溫|ㄨㄣ", "柔|ㄖㄡˊ", "地|ㄉㄜ˙", "問|ㄨㄣˋ", "：|", "「|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "，|", "你|ㄋㄧˇ", "怎|ㄗㄣˇ", "麼|ㄇㄜ˙", "這|ㄓㄜˋ", "麼|ㄇㄜ˙", "晚|ㄨㄢˇ", "還|ㄏㄞˊ", "沒|ㄇㄟˊ", "回|ㄏㄨㄟˊ", "家|ㄐㄧㄚ", "？|", "」|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "嚇|ㄒㄧㄚˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "跳|ㄊㄧㄠˋ", "，|", "低|ㄉㄧ", "著|ㄓㄜ˙", "頭|ㄊㄡˊ", "，|", "不|ㄅㄨˋ", "敢|ㄍㄢˇ", "看|ㄎㄢˋ", "她|ㄊㄚ", "的|ㄉㄜ˙", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "。|"],
+      },
+      {
+        image: "assets/pinocchio/page-09.jpg",
+        audio: "assets/audio/pinocchio/page-09.mp3",
+        alt: "小木偶低下頭，鼻子變得好長，仙女姐姐在旁邊看著他",
+        tokens: ["小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "低|ㄉㄧ", "下|ㄒㄧㄚˋ", "頭|ㄊㄡˊ", "，|", "抓|ㄓㄨㄚ", "著|ㄓㄜ˙", "衣|ㄧ", "角|ㄐㄧㄠˇ", "，|", "小|ㄒㄧㄠˇ", "小|ㄒㄧㄠˇ", "聲|ㄕㄥ", "地|ㄉㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "…|", "…|", "我|ㄨㄛˇ", "去|ㄑㄩˋ", "上|ㄕㄤˋ", "學|ㄒㄩㄝˊ", "了|ㄌㄜ˙", "。|", "」|", "話|ㄏㄨㄚˋ", "才|ㄘㄞˊ", "說|ㄕㄨㄛ", "完|ㄨㄢˊ", "，|", "他|ㄊㄚ", "的|ㄉㄜ˙", "鼻|ㄅㄧˊ", "子|ㄗ˙", "忽|ㄏㄨ", "然|ㄖㄢˊ", "變|ㄅㄧㄢˋ", "長|ㄔㄤˊ", "了|ㄌㄜ˙", "，|", "越|ㄩㄝˋ", "變|ㄅㄧㄢˋ", "越|ㄩㄝˋ", "長|ㄔㄤˊ", "！|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "摸|ㄇㄛ", "著|ㄓㄜ˙", "鼻|ㄅㄧˊ", "子|ㄗ˙", "，|", "嚇|ㄒㄧㄚˋ", "得|ㄉㄜ˙", "眼|ㄧㄢˇ", "淚|ㄌㄟˋ", "都|ㄉㄡ", "快|ㄎㄨㄞˋ", "掉|ㄉㄧㄠˋ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "。|"],
+      },
+      {
+        image: "assets/pinocchio/page-10.jpg",
+        audio: "assets/audio/pinocchio/page-10.mp3",
+        alt: "小木偶驚訝地摸著長長的鼻子，仙女姐姐舉起魔法棒跟他說明",
+        tokens: ["「|", "哇|ㄨㄚ", "！|", "我|ㄨㄛˇ", "的|ㄉㄜ˙", "鼻|ㄅㄧˊ", "子|ㄗ˙", "！|", "」|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "摸|ㄇㄛ", "著|ㄓㄜ˙", "長|ㄔㄤˊ", "長|ㄔㄤˊ", "的|ㄉㄜ˙", "鼻|ㄅㄧˊ", "子|ㄗ˙", "大|ㄉㄚˋ", "叫|ㄐㄧㄠˋ", "。|", "仙|ㄒㄧㄢ", "女|ㄋㄩˇ", "姐|ㄐㄧㄝˇ", "姐|ㄐㄧㄝ˙", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "說|ㄕㄨㄛ", "謊|ㄏㄨㄤˇ", "的|ㄉㄜ˙", "時|ㄕˊ", "候|ㄏㄡˋ", "，|", "鼻|ㄅㄧˊ", "子|ㄗ˙", "就|ㄐㄧㄡˋ", "會|ㄏㄨㄟˋ", "變|ㄅㄧㄢˋ", "長|ㄔㄤˊ", "喔|ㄛ", "。|", "說|ㄕㄨㄛ", "真|ㄓㄣ", "話|ㄏㄨㄚˋ", "，|", "它|ㄊㄚ", "就|ㄐㄧㄡˋ", "會|ㄏㄨㄟˋ", "慢|ㄇㄢˋ", "慢|ㄇㄢˋ", "變|ㄅㄧㄢˋ", "短|ㄉㄨㄢˇ", "了|ㄌㄜ˙", "。|", "」|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "聽|ㄊㄧㄥ", "了|ㄌㄜ˙", "，|", "臉|ㄌㄧㄢˇ", "都|ㄉㄡ", "紅|ㄏㄨㄥˊ", "了|ㄌㄜ˙", "，|", "心|ㄒㄧㄣ", "裡|ㄌㄧˇ", "好|ㄏㄠˇ", "後|ㄏㄡˋ", "悔|ㄏㄨㄟˇ", "。|"],
+      },
+      {
+        image: "assets/pinocchio/page-11.jpg",
+        audio: "assets/audio/pinocchio/page-11.mp3",
+        alt: "小木偶雙手合十向仙女姐姐道歉，鼻子變回短短的",
+        tokens: ["小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "的|ㄉㄜ˙", "眼|ㄧㄢˇ", "淚|ㄌㄟˋ", "掉|ㄉㄧㄠˋ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "，|", "哭|ㄎㄨ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "對|ㄉㄨㄟˋ", "不|ㄅㄨˋ", "起|ㄑㄧˇ", "，|", "我|ㄨㄛˇ", "去|ㄑㄩˋ", "看|ㄎㄢˋ", "木|ㄇㄨˋ", "偶|ㄡˇ", "戲|ㄒㄧˋ", "，|", "沒|ㄇㄟˊ", "有|ㄧㄡˇ", "去|ㄑㄩˋ", "上|ㄕㄤˋ", "學|ㄒㄩㄝˊ", "。|", "」|", "他|ㄊㄚ", "一|ㄧˋ", "說|ㄕㄨㄛ", "完|ㄨㄢˊ", "，|", "長|ㄔㄤˊ", "長|ㄔㄤˊ", "的|ㄉㄜ˙", "鼻|ㄅㄧˊ", "子|ㄗ˙", "慢|ㄇㄢˋ", "慢|ㄇㄢˋ", "變|ㄅㄧㄢˋ", "短|ㄉㄨㄢˇ", "了|ㄌㄜ˙", "。|", "仙|ㄒㄧㄢ", "女|ㄋㄩˇ", "姐|ㄐㄧㄝˇ", "姐|ㄐㄧㄝ˙", "摸|ㄇㄛ", "摸|ㄇㄛ˙", "他|ㄊㄚ", "的|ㄉㄜ˙", "頭|ㄊㄡˊ", "，|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢˇ", "頭|ㄊㄡˊ", "說|ㄕㄨㄛ", "：|", "「|", "記|ㄐㄧˋ", "住|ㄓㄨˋ", "，|", "誠|ㄔㄥˊ", "實|ㄕˊ", "的|ㄉㄜ˙", "孩|ㄏㄞˊ", "子|ㄗ˙", "最|ㄗㄨㄟˋ", "勇|ㄩㄥˇ", "敢|ㄍㄢˇ", "。|", "」|"],
+      },
+      {
+        image: "assets/pinocchio/page-12.jpg",
+        audio: "assets/audio/pinocchio/page-12.mp3",
+        alt: "小木偶在家裡抱著蓋佩托爺爺道歉，爺爺溫柔地拍拍他",
+        tokens: ["回|ㄏㄨㄟˊ", "到|ㄉㄠˋ", "家|ㄐㄧㄚ", "，|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "正|ㄓㄥˋ", "在|ㄗㄞˋ", "門|ㄇㄣˊ", "口|ㄎㄡˇ", "等|ㄉㄥˇ", "他|ㄊㄚ", "。|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "跑|ㄆㄠˇ", "過|ㄍㄨㄛˋ", "去|ㄑㄩˋ", "抱|ㄅㄠˋ", "著|ㄓㄜ˙", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "說|ㄕㄨㄛ", "：|", "「|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "，|", "對|ㄉㄨㄟˋ", "不|ㄅㄨˋ", "起|ㄑㄧˇ", "，|", "我|ㄨㄛˇ", "今|ㄐㄧㄣ", "天|ㄊㄧㄢ", "沒|ㄇㄟˊ", "有|ㄧㄡˇ", "去|ㄑㄩˋ", "上|ㄕㄤˋ", "學|ㄒㄩㄝˊ", "。|", "」|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "拍|ㄆㄞ", "拍|ㄆㄞ˙", "他|ㄊㄚ", "的|ㄉㄜ˙", "背|ㄅㄟˋ", "說|ㄕㄨㄛ", "：|", "「|", "你|ㄋㄧˇ", "說|ㄕㄨㄛ", "真|ㄓㄣ", "話|ㄏㄨㄚˋ", "，|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "就|ㄐㄧㄡˋ", "不|ㄅㄨˋ", "生|ㄕㄥ", "氣|ㄑㄧˋ", "了|ㄌㄜ˙", "。|", "」|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "用|ㄩㄥˋ", "力|ㄌㄧˋ", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢˇ", "頭|ㄊㄡˊ", "。|"],
+      },
+      {
+        image: "assets/pinocchio/page-13.jpg",
+        audio: "assets/audio/pinocchio/page-13.mp3",
+        alt: "小木偶背著書包，開心地走去學校，向同學揮手",
+        tokens: ["從|ㄘㄨㄥˊ", "那|ㄋㄚˋ", "天|ㄊㄧㄢ", "起|ㄑㄧˇ", "，|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "天|ㄊㄧㄢ", "天|ㄊㄧㄢ", "去|ㄑㄩˋ", "上|ㄕㄤˋ", "學|ㄒㄩㄝˊ", "，|", "認|ㄖㄣˋ", "真|ㄓㄣ", "寫|ㄒㄧㄝˇ", "字|ㄗˋ", "、|", "讀|ㄉㄨˊ", "書|ㄕㄨ", "，|", "還|ㄏㄞˊ", "交|ㄐㄧㄠ", "了|ㄌㄜ˙", "好|ㄏㄠˇ", "多|ㄉㄨㄛ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "。|", "他|ㄊㄚ", "幫|ㄅㄤ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "做|ㄗㄨㄛˋ", "事|ㄕˋ", "，|", "也|ㄧㄝˇ", "對|ㄉㄨㄟˋ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "說|ㄕㄨㄛ", "真|ㄓㄣ", "話|ㄏㄨㄚˋ", "。|", "老|ㄌㄠˇ", "師|ㄕ", "和|ㄏㄢˋ", "同|ㄊㄨㄥˊ", "學|ㄒㄩㄝˊ", "都|ㄉㄡ", "說|ㄕㄨㄛ", "：|", "「|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "變|ㄅㄧㄢˋ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "乖|ㄍㄨㄞ", "、|", "好|ㄏㄠˇ", "認|ㄖㄣˋ", "真|ㄓㄣ", "！|", "」|"],
+      },
+      {
+        image: "assets/pinocchio/page-14.jpg",
+        audio: "assets/audio/pinocchio/page-14.mp3",
+        alt: "小木偶端著熱湯，照顧躺在床上休息的爺爺",
+        tokens: ["一|ㄧˋ", "天|ㄊㄧㄢ", "，|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "生|ㄕㄥ", "病|ㄅㄧㄥˋ", "了|ㄌㄜ˙", "，|", "躺|ㄊㄤˇ", "在|ㄗㄞˋ", "床|ㄔㄨㄤˊ", "上|ㄕㄤˋ", "休|ㄒㄧㄡ", "息|ㄒㄧˊ", "，|", "臉|ㄌㄧㄢˇ", "色|ㄙㄜˋ", "不|ㄅㄨˊ", "太|ㄊㄞˋ", "好|ㄏㄠˇ", "。|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "煮|ㄓㄨˇ", "了|ㄌㄜ˙", "熱|ㄖㄜˋ", "熱|ㄖㄜˋ", "的|ㄉㄜ˙", "湯|ㄊㄤ", "，|", "一|ㄧˋ", "口|ㄎㄡˇ", "一|ㄧˋ", "口|ㄎㄡˇ", "餵|ㄨㄟˋ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "喝|ㄏㄜ", "，|", "幫|ㄅㄤ", "他|ㄊㄚ", "蓋|ㄍㄞˋ", "好|ㄏㄠˇ", "被|ㄅㄟˋ", "子|ㄗ˙", "，|", "還|ㄏㄞˊ", "坐|ㄗㄨㄛˋ", "在|ㄗㄞˋ", "床|ㄔㄨㄤˊ", "邊|ㄅㄧㄢ", "陪|ㄆㄟˊ", "他|ㄊㄚ", "說|ㄕㄨㄛ", "話|ㄏㄨㄚˋ", "。|", "「|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "，|", "你|ㄋㄧˇ", "快|ㄎㄨㄞˋ", "點|ㄉㄧㄢˇ", "好|ㄏㄠˇ", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "喔|ㄛ", "。|", "」|"],
+      },
+      {
+        image: "assets/pinocchio/page-15.jpg",
+        audio: "assets/audio/pinocchio/page-15.mp3",
+        alt: "小木偶拿著掃把和熱湯照顧爺爺，爺爺坐在椅子上蓋著毯子微笑",
+        tokens: ["爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "休|ㄒㄧㄡ", "息|ㄒㄧˊ", "的|ㄉㄜ˙", "時|ㄕˊ", "候|ㄏㄡˋ", "，|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "掃|ㄙㄠˇ", "地|ㄉㄧˋ", "、|", "洗|ㄒㄧˇ", "碗|ㄨㄢˇ", "，|", "把|ㄅㄚˇ", "家|ㄐㄧㄚ", "裡|ㄌㄧˇ", "整|ㄓㄥˇ", "理|ㄌㄧˇ", "得|ㄉㄜ˙", "乾|ㄍㄢ", "乾|ㄍㄢ", "淨|ㄐㄧㄥˋ", "淨|ㄐㄧㄥˋ", "，|", "一|ㄧˋ", "點|ㄉㄧㄢˇ", "也|ㄧㄝˇ", "不|ㄅㄨˋ", "喊|ㄏㄢˇ", "累|ㄌㄟˋ", "。|", "他|ㄊㄚ", "還|ㄏㄞˊ", "讀|ㄉㄨˊ", "故|ㄍㄨˋ", "事|ㄕˋ", "給|ㄍㄟˇ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "聽|ㄊㄧㄥ", "，|", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "你|ㄋㄧˇ", "長|ㄓㄤˇ", "大|ㄉㄚˋ", "了|ㄌㄜ˙", "，|", "變|ㄅㄧㄢˋ", "成|ㄔㄥˊ", "懂|ㄉㄨㄥˇ", "事|ㄕˋ", "的|ㄉㄜ˙", "好|ㄏㄠˇ", "孩|ㄏㄞˊ", "子|ㄗ˙", "了|ㄌㄜ˙", "。|", "」|"],
+      },
+      {
+        image: "assets/pinocchio/page-16.jpg",
+        audio: "assets/audio/pinocchio/page-16.mp3",
+        alt: "仙女姐姐揮動魔法棒，變成真正小男孩的小木偶開心抱著爺爺",
+        tokens: ["仙|ㄒㄧㄢ", "女|ㄋㄩˇ", "姐|ㄐㄧㄝˇ", "姐|ㄐㄧㄝ˙", "出|ㄔㄨ", "現|ㄒㄧㄢˋ", "了|ㄌㄜ˙", "，|", "揮|ㄏㄨㄟ", "一|ㄧˋ", "揮|ㄏㄨㄟ", "魔|ㄇㄛˊ", "法|ㄈㄚˇ", "棒|ㄅㄤˋ", "，|", "星|ㄒㄧㄥ", "星|ㄒㄧㄥ", "亮|ㄌㄧㄤˋ", "晶|ㄐㄧㄥ", "晶|ㄐㄧㄥ", "地|ㄉㄜ˙", "落|ㄌㄨㄛˋ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "，|", "像|ㄒㄧㄤˋ", "下|ㄒㄧㄚˋ", "了|ㄌㄜ˙", "一|ㄧˋ", "場|ㄔㄤˇ", "小|ㄒㄧㄠˇ", "小|ㄒㄧㄠˇ", "的|ㄉㄜ˙", "星|ㄒㄧㄥ", "星|ㄒㄧㄥ", "雨|ㄩˇ", "。|", "「|", "你|ㄋㄧˇ", "變|ㄅㄧㄢˋ", "得|ㄉㄜ˙", "誠|ㄔㄥˊ", "實|ㄕˊ", "又|ㄧㄡˋ", "勇|ㄩㄥˇ", "敢|ㄍㄢˇ", "了|ㄌㄜ˙", "！|", "」|", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "偶|ㄡˇ", "變|ㄅㄧㄢˋ", "成|ㄔㄥˊ", "了|ㄌㄜ˙", "真|ㄓㄣ", "正|ㄓㄥˋ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "男|ㄋㄢˊ", "孩|ㄏㄞˊ", "，|", "和|ㄏㄢˋ", "爺|ㄧㄝˊ", "爺|ㄧㄝ˙", "開|ㄎㄞ", "心|ㄒㄧㄣ", "地|ㄉㄜ˙", "抱|ㄅㄠˋ", "在|ㄗㄞˋ", "一|ㄧˋ", "起|ㄑㄧˇ", "。|"],
+      },
+    ],
+    quiz: [
+      {
+        question: "小木偶是誰做的？",
+        options: ["仙女姐姐", "蓋佩托爺爺", "老奶奶"],
+        answer: 1,
+        praise: "答對了！是蓋佩托爺爺做的。",
+      },
+      {
+        question: "小木偶沒有去上學，跑去做了什麼？",
+        options: ["去看木偶戲", "去游泳", "去買糖果"],
+        answer: 0,
+        praise: "沒錯，他跑去看熱鬧的木偶戲了。",
+      },
+      {
+        question: "小木偶說謊的時候，什麼變長了？",
+        options: ["鼻子", "耳朵", "手指"],
+        answer: 0,
+        praise: "沒錯，鼻子變得好長好長！",
+      },
+      {
+        question: "回到家，小木偶跟爺爺說了什麼？",
+        options: ["什麼都沒說", "對不起，說了真話", "想吃糖果"],
+        answer: 1,
+        praise: "對了！他道歉，也說了真話。",
+      },
+      {
+        question: "最後，小木偶變成了什麼？",
+        options: ["小貓咪", "真正的小男孩", "木頭玩具"],
+        answer: 1,
+        praise: "答對了！他變成真正的小男孩了。",
+      },
+    ],
+  },
+  {
+    id: "christmas",
+    title: "小麋鹿的聖誕夜",
+    titleZhuyin: ["ㄒㄧㄠˇ", "ㄇㄧˊ", "ㄌㄨˋ", "ㄉㄜ˙", "ㄕㄥˋ", "ㄉㄢˋ", "ㄧㄝˋ"],
+    subtitle: "第一次跟聖誕老人送禮物的點點",
+    cover: "assets/christmas/cover.jpg",
+    coverAlt: "聖誕老人駕著雪橇，小麋鹿點點戴著紅圍巾和金鈴鐺，在星空下飛翔",
+    "assets/audio/momotaro/cover.mp3": "assets/audio/christmas/cover.mp3",
+    pages: [
+      {
+        image: "assets/christmas/page-01.jpg",
+        audio: "assets/audio/christmas/page-01.mp3",
+        alt: "北極小村子下著雪，大家忙著包禮物掛彩燈，小麋鹿點點準備第一次送禮物",
+        tokens: ["聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "節|ㄐㄧㄝˊ", "快|ㄎㄨㄞˋ", "到|ㄉㄠˋ", "了|ㄌㄜ˙", "，|", "北|ㄅㄟˇ", "極|ㄐㄧˊ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "村|ㄘㄨㄣ", "子|ㄗ˙", "下|ㄒㄧㄚˋ", "著|ㄓㄜ˙", "雪|ㄒㄩㄝˇ", "，|", "屋|ㄨ", "頂|ㄉㄧㄥˇ", "白|ㄅㄞˊ", "白|ㄅㄞˊ", "的|ㄉㄜ˙", "，|", "像|ㄒㄧㄤˋ", "蓋|ㄍㄞˋ", "了|ㄌㄜ˙", "棉|ㄇㄧㄢˊ", "被|ㄅㄟˋ", "。|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "忙|ㄇㄤˊ", "著|ㄓㄜ˙", "包|ㄅㄠ", "禮|ㄌㄧˇ", "物|ㄨˋ", "、|", "掛|ㄍㄨㄚˋ", "彩|ㄘㄞˇ", "燈|ㄉㄥ", "，|", "準|ㄓㄨㄣˇ", "備|ㄅㄟˋ", "迎|ㄧㄥˊ", "接|ㄐㄧㄝ", "最|ㄗㄨㄟˋ", "快|ㄎㄨㄞˋ", "樂|ㄌㄜˋ", "的|ㄉㄜ˙", "夜|ㄧㄝˋ", "晚|ㄨㄢˇ", "。|", "小|ㄒㄧㄠˇ", "麋|ㄇㄧˊ", "鹿|ㄌㄨˋ", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "是|ㄕˋ", "最|ㄗㄨㄟˋ", "小|ㄒㄧㄠˇ", "的|ㄉㄜ˙", "麋|ㄇㄧˊ", "鹿|ㄌㄨˋ", "，|", "今|ㄐㄧㄣ", "年|ㄋㄧㄢˊ", "第|ㄉㄧˋ", "一|ㄧˊ", "次|ㄘˋ", "要|ㄧㄠˋ", "跟|ㄍㄣ", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "去|ㄑㄩˋ", "送|ㄙㄨㄥˋ", "禮|ㄌㄧˇ", "物|ㄨˋ", "。|"],
+      },
+      {
+        image: "assets/christmas/page-02.jpg",
+        audio: "assets/audio/christmas/page-02.mp3",
+        alt: "聖誕老人拿著名單檢查禮物，點點小小聲地問他問題",
+        tokens: ["聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "拿|ㄋㄚˊ", "著|ㄓㄜ˙", "名|ㄇㄧㄥˊ", "單|ㄉㄢ", "，|", "一|ㄧˋ", "邊|ㄅㄧㄢ", "看|ㄎㄢˋ", "一|ㄧˋ", "邊|ㄅㄧㄢ", "笑|ㄒㄧㄠˋ", "，|", "禮|ㄌㄧˇ", "物|ㄨˋ", "堆|ㄉㄨㄟ", "得|ㄉㄜ˙", "像|ㄒㄧㄤˋ", "一|ㄧˊ", "座|ㄗㄨㄛˋ", "小|ㄒㄧㄠˇ", "山|ㄕㄢ", "。|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "小|ㄒㄧㄠˇ", "小|ㄒㄧㄠˇ", "聲|ㄕㄥ", "地|ㄉㄜ˙", "問|ㄨㄣˋ", "：|", "「|", "我|ㄨㄛˇ", "飛|ㄈㄟ", "得|ㄉㄜ˙", "夠|ㄍㄡˋ", "快|ㄎㄨㄞˋ", "嗎|ㄇㄚ˙", "？|", "會|ㄏㄨㄟˋ", "不|ㄅㄨˊ", "會|ㄏㄨㄟˋ", "拖|ㄊㄨㄛ", "累|ㄌㄟˋ", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "？|", "」|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "摸|ㄇㄛ", "摸|ㄇㄛ˙", "他|ㄊㄚ", "的|ㄉㄜ˙", "頭|ㄊㄡˊ", "說|ㄕㄨㄛ", "：|", "「|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "來|ㄌㄞˊ", "，|", "善|ㄕㄢˋ", "良|ㄌㄧㄤˊ", "的|ㄉㄜ˙", "心|ㄒㄧㄣ", "比|ㄅㄧˇ", "飛|ㄈㄟ", "得|ㄉㄜ˙", "快|ㄎㄨㄞˋ", "更|ㄍㄥˋ", "重|ㄓㄨㄥˋ", "要|ㄧㄠˋ", "。|", "」|"],
+      },
+      {
+        image: "assets/christmas/page-03.jpg",
+        audio: "assets/audio/christmas/page-03.mp3",
+        alt: "媽媽幫點點圍上紅圍巾、掛上金色小鈴鐺，麋鹿們為他加油",
+        tokens: ["出|ㄔㄨ", "發|ㄈㄚ", "前|ㄑㄧㄢˊ", "，|", "媽|ㄇㄚ", "媽|ㄇㄚ˙", "幫|ㄅㄤ", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "圍|ㄨㄟˊ", "上|ㄕㄤˋ", "紅|ㄏㄨㄥˊ", "圍|ㄨㄟˊ", "巾|ㄐㄧㄣ", "，|", "還|ㄏㄞˊ", "掛|ㄍㄨㄚˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "金|ㄐㄧㄣ", "色|ㄙㄜˋ", "小|ㄒㄧㄠˇ", "鈴|ㄌㄧㄥˊ", "鐺|ㄉㄤ", "。|", "鈴|ㄌㄧㄥˊ", "鐺|ㄉㄤ", "叮|ㄉㄧㄥ", "鈴|ㄌㄧㄥˊ", "叮|ㄉㄧㄥ", "鈴|ㄌㄧㄥˊ", "地|ㄉㄜ˙", "響|ㄒㄧㄤˇ", "，|", "好|ㄏㄠˇ", "聽|ㄊㄧㄥ", "極|ㄐㄧˊ", "了|ㄌㄜ˙", "。|", "其|ㄑㄧˊ", "他|ㄊㄚ", "麋|ㄇㄧˊ", "鹿|ㄌㄨˋ", "一|ㄧˋ", "起|ㄑㄧˇ", "喊|ㄏㄢˇ", "：|", "「|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "，|", "加|ㄐㄧㄚ", "油|ㄧㄡˊ", "！|", "」|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "深|ㄕㄣ", "深|ㄕㄣ", "吸|ㄒㄧ", "一|ㄧˋ", "口|ㄎㄡˇ", "氣|ㄑㄧˋ", "，|", "站|ㄓㄢˋ", "到|ㄉㄠˋ", "雪|ㄒㄩㄝˇ", "橇|ㄑㄧㄠ", "前|ㄑㄧㄢˊ", "面|ㄇㄧㄢˋ", "。|"],
+      },
+      {
+        image: "assets/christmas/page-04.jpg",
+        audio: "assets/audio/christmas/page-04.mp3",
+        alt: "雪橇飛上星空，月亮圓圓的，城市的燈一閃一閃",
+        tokens: ["「|", "出|ㄔㄨ", "發|ㄈㄚ", "囉|ㄌㄨㄛ˙", "！|", "」|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "揮|ㄏㄨㄟ", "揮|ㄏㄨㄟ", "手|ㄕㄡˇ", "，|", "雪|ㄒㄩㄝˇ", "橇|ㄑㄧㄠ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "飛|ㄈㄟ", "上|ㄕㄤˋ", "天|ㄊㄧㄢ", "空|ㄎㄨㄥ", "。|", "星|ㄒㄧㄥ", "星|ㄒㄧㄥ", "在|ㄗㄞˋ", "身|ㄕㄣ", "邊|ㄅㄧㄢ", "眨|ㄓㄚˇ", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "，|", "月|ㄩㄝˋ", "亮|ㄌㄧㄤˋ", "圓|ㄩㄢˊ", "圓|ㄩㄢˊ", "的|ㄉㄜ˙", "，|", "好|ㄏㄠˇ", "像|ㄒㄧㄤˋ", "在|ㄗㄞˋ", "對|ㄉㄨㄟˋ", "他|ㄊㄚ", "們|ㄇㄣ˙", "笑|ㄒㄧㄠˋ", "。|", "下|ㄒㄧㄚˋ", "面|ㄇㄧㄢˋ", "的|ㄉㄜ˙", "城|ㄔㄥˊ", "市|ㄕˋ", "亮|ㄌㄧㄤˋ", "著|ㄓㄜ˙", "燈|ㄉㄥ", "，|", "一|ㄧˋ", "閃|ㄕㄢˇ", "一|ㄧˋ", "閃|ㄕㄢˇ", "，|", "像|ㄒㄧㄤˋ", "星|ㄒㄧㄥ", "星|ㄒㄧㄥ", "掉|ㄉㄧㄠˋ", "到|ㄉㄠˋ", "了|ㄌㄜ˙", "地|ㄉㄧˋ", "上|ㄕㄤˋ", "。|"],
+      },
+      {
+        image: "assets/christmas/page-05.jpg",
+        audio: "assets/audio/christmas/page-05.mp3",
+        alt: "點點在屋頂上等聖誕老人送禮物，窗邊掛著小襪子",
+        tokens: ["第|ㄉㄧˋ", "一|ㄧˊ", "站|ㄓㄢˋ", "到|ㄉㄠˋ", "了|ㄌㄜ˙", "小|ㄒㄧㄠˇ", "男|ㄋㄢˊ", "孩|ㄏㄞˊ", "阿|ㄚ", "哲|ㄓㄜˊ", "的|ㄉㄜ˙", "家|ㄐㄧㄚ", "，|", "屋|ㄨ", "頂|ㄉㄧㄥˇ", "上|ㄕㄤˋ", "有|ㄧㄡˇ", "一|ㄧˋ", "雙|ㄕㄨㄤ", "小|ㄒㄧㄠˇ", "襪|ㄨㄚˋ", "子|ㄗ˙", "掛|ㄍㄨㄚˋ", "在|ㄗㄞˋ", "窗|ㄔㄨㄤ", "邊|ㄅㄧㄢ", "。|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "輕|ㄑㄧㄥ", "輕|ㄑㄧㄥ", "放|ㄈㄤˋ", "下|ㄒㄧㄚˋ", "禮|ㄌㄧˇ", "物|ㄨˋ", "，|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "在|ㄗㄞˋ", "屋|ㄨ", "頂|ㄉㄧㄥˇ", "上|ㄕㄤˋ", "等|ㄉㄥˇ", "，|", "聽|ㄊㄧㄥ", "見|ㄐㄧㄢˋ", "阿|ㄚ", "哲|ㄓㄜˊ", "在|ㄗㄞˋ", "夢|ㄇㄥˋ", "裡|ㄌㄧˇ", "笑|ㄒㄧㄠˋ", "出|ㄔㄨ", "聲|ㄕㄥ", "。|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "也|ㄧㄝˇ", "跟|ㄍㄣ", "著|ㄓㄜ˙", "笑|ㄒㄧㄠˋ", "了|ㄌㄜ˙", "，|", "心|ㄒㄧㄣ", "裡|ㄌㄧˇ", "暖|ㄋㄨㄢˇ", "暖|ㄋㄨㄢˇ", "的|ㄉㄜ˙", "。|"],
+      },
+      {
+        image: "assets/christmas/page-06.jpg",
+        audio: "assets/audio/christmas/page-06.mp3",
+        alt: "風雪中聖誕老人停下來，給累了的點點一杯熱可可",
+        tokens: ["飛|ㄈㄟ", "著|ㄓㄜ˙", "飛|ㄈㄟ", "著|ㄓㄜ˙", "，|", "風|ㄈㄥ", "雪|ㄒㄩㄝˇ", "變|ㄅㄧㄢˋ", "大|ㄉㄚˋ", "了|ㄌㄜ˙", "，|", "雪|ㄒㄩㄝˇ", "花|ㄏㄨㄚ", "打|ㄉㄚˇ", "在|ㄗㄞˋ", "臉|ㄌㄧㄢˇ", "上|ㄕㄤˋ", "，|", "好|ㄏㄠˇ", "冷|ㄌㄥˇ", "好|ㄏㄠˇ", "冷|ㄌㄥˇ", "。|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "的|ㄉㄜ˙", "腳|ㄐㄧㄠˇ", "越|ㄩㄝˋ", "來|ㄌㄞˊ", "越|ㄩㄝˋ", "痠|ㄙㄨㄢ", "，|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "落|ㄌㄨㄛˋ", "到|ㄉㄠˋ", "最|ㄗㄨㄟˋ", "後|ㄏㄡˋ", "面|ㄇㄧㄢˋ", "。|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "停|ㄊㄧㄥˊ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "，|", "倒|ㄉㄠˋ", "了|ㄌㄜ˙", "一|ㄧˋ", "杯|ㄅㄟ", "熱|ㄖㄜˋ", "可|ㄎㄜˇ", "可|ㄎㄜˇ", "給|ㄍㄟˇ", "他|ㄊㄚ", "：|", "「|", "休|ㄒㄧㄡ", "息|ㄒㄧˊ", "一|ㄧˊ", "下|ㄒㄧㄚˋ", "，|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "不|ㄅㄨˋ", "趕|ㄍㄢˇ", "時|ㄕˊ", "間|ㄐㄧㄢ", "。|", "」|"],
+      },
+      {
+        image: "assets/christmas/page-07.jpg",
+        audio: "assets/audio/christmas/page-07.mp3",
+        alt: "小女孩小雪在雪地裡哭，因為她的小貓咪咪不見了",
+        tokens: ["就|ㄐㄧㄡˋ", "在|ㄗㄞˋ", "這|ㄓㄜˋ", "時|ㄕˊ", "候|ㄏㄡˋ", "，|", "他|ㄊㄚ", "們|ㄇㄣ˙", "聽|ㄊㄧㄥ", "見|ㄐㄧㄢˋ", "小|ㄒㄧㄠˇ", "小|ㄒㄧㄠˇ", "的|ㄉㄜ˙", "哭|ㄎㄨ", "聲|ㄕㄥ", "。|", "一|ㄧˊ", "個|ㄍㄜˋ", "小|ㄒㄧㄠˇ", "女|ㄋㄩˇ", "孩|ㄏㄞˊ", "站|ㄓㄢˋ", "在|ㄗㄞˋ", "雪|ㄒㄩㄝˇ", "地|ㄉㄧˋ", "裡|ㄌㄧˇ", "，|", "哭|ㄎㄨ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "貓|ㄇㄠ", "咪|ㄇㄧ", "咪|ㄇㄧ˙", "不|ㄅㄨˊ", "見|ㄐㄧㄢˋ", "了|ㄌㄜ˙", "！|", "」|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "說|ㄕㄨㄛ", "：|", "「|", "先|ㄒㄧㄢ", "幫|ㄅㄤ", "她|ㄊㄚ", "找|ㄓㄠˇ", "貓|ㄇㄠ", "咪|ㄇㄧ", "，|", "送|ㄙㄨㄥˋ", "禮|ㄌㄧˇ", "物|ㄨˋ", "可|ㄎㄜˇ", "以|ㄧˇ", "等|ㄉㄥˇ", "一|ㄧˊ", "下|ㄒㄧㄚˋ", "。|", "」|"],
+      },
+      {
+        image: "assets/christmas/page-08.jpg",
+        audio: "assets/audio/christmas/page-08.mp3",
+        alt: "點點跟著雪地上的小腳印，在樹洞裡找到了咪咪",
+        tokens: ["點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "搖|ㄧㄠˊ", "搖|ㄧㄠˊ", "鈴|ㄌㄧㄥˊ", "鐺|ㄉㄤ", "，|", "叮|ㄉㄧㄥ", "鈴|ㄌㄧㄥˊ", "叮|ㄉㄧㄥ", "鈴|ㄌㄧㄥˊ", "，|", "一|ㄧˋ", "邊|ㄅㄧㄢ", "走|ㄗㄡˇ", "一|ㄧˋ", "邊|ㄅㄧㄢ", "仔|ㄗˇ", "細|ㄒㄧˋ", "看|ㄎㄢˋ", "雪|ㄒㄩㄝˇ", "地|ㄉㄧˋ", "。|", "雪|ㄒㄩㄝˇ", "地|ㄉㄧˋ", "上|ㄕㄤˋ", "有|ㄧㄡˇ", "一|ㄧˋ", "排|ㄆㄞˊ", "小|ㄒㄧㄠˇ", "小|ㄒㄧㄠˇ", "的|ㄉㄜ˙", "腳|ㄐㄧㄠˇ", "印|ㄧㄣˋ", "，|", "一|ㄧˋ", "直|ㄓˊ", "走|ㄗㄡˇ", "到|ㄉㄠˋ", "大|ㄉㄚˋ", "樹|ㄕㄨˋ", "旁|ㄆㄤˊ", "邊|ㄅㄧㄢ", "。|", "「|", "在|ㄗㄞˋ", "這|ㄓㄜˋ", "裡|ㄌㄧˇ", "！|", "」|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "在|ㄗㄞˋ", "樹|ㄕㄨˋ", "洞|ㄉㄨㄥˋ", "裡|ㄌㄧˇ", "找|ㄓㄠˇ", "到|ㄉㄠˋ", "了|ㄌㄜ˙", "咪|ㄇㄧ", "咪|ㄇㄧ˙", "，|", "趕|ㄍㄢˇ", "快|ㄎㄨㄞˋ", "把|ㄅㄚˇ", "牠|ㄊㄚ", "抱|ㄅㄠˋ", "出|ㄔㄨ", "來|ㄌㄞˊ", "。|"],
+      },
+      {
+        image: "assets/christmas/page-09.jpg",
+        audio: "assets/audio/christmas/page-09.mp3",
+        alt: "小雪抱著咪咪，聖誕老人送她故事書和給咪咪的小毯子",
+        tokens: ["小|ㄒㄧㄠˇ", "雪|ㄒㄩㄝˇ", "抱|ㄅㄠˋ", "著|ㄓㄜ˙", "咪|ㄇㄧ", "咪|ㄇㄧ˙", "，|", "又|ㄧㄡˋ", "哭|ㄎㄨ", "又|ㄧㄡˋ", "笑|ㄒㄧㄠˋ", "：|", "「|", "謝|ㄒㄧㄝˋ", "謝|ㄒㄧㄝˋ", "你|ㄋㄧˇ", "們|ㄇㄣ˙", "！|", "」|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "送|ㄙㄨㄥˋ", "她|ㄊㄚ", "一|ㄧˋ", "本|ㄅㄣˇ", "故|ㄍㄨˋ", "事|ㄕˋ", "書|ㄕㄨ", "，|", "還|ㄏㄞˊ", "送|ㄙㄨㄥˋ", "咪|ㄇㄧ", "咪|ㄇㄧ˙", "一|ㄧˋ", "條|ㄊㄧㄠˊ", "小|ㄒㄧㄠˇ", "毯|ㄊㄢˇ", "子|ㄗ˙", "。|", "小|ㄒㄧㄠˇ", "雪|ㄒㄩㄝˇ", "把|ㄅㄚˇ", "毯|ㄊㄢˇ", "子|ㄗ˙", "蓋|ㄍㄞˋ", "在|ㄗㄞˋ", "咪|ㄇㄧ", "咪|ㄇㄧ˙", "身|ㄕㄣ", "上|ㄕㄤˋ", "，|", "咪|ㄇㄧ", "咪|ㄇㄧ˙", "舒|ㄕㄨ", "服|ㄈㄨˊ", "地|ㄉㄜ˙", "喵|ㄇㄧㄠ", "了|ㄌㄜ˙", "一|ㄧˋ", "聲|ㄕㄥ", "。|"],
+      },
+      {
+        image: "assets/christmas/page-10.jpg",
+        audio: "assets/audio/christmas/page-10.mp3",
+        alt: "山上小木屋裡，聖誕老人和點點陪老奶奶說話喝熱湯",
+        tokens: ["他|ㄊㄚ", "們|ㄇㄣ˙", "繼|ㄐㄧˋ", "續|ㄒㄩˋ", "送|ㄙㄨㄥˋ", "禮|ㄌㄧˇ", "物|ㄨˋ", "，|", "來|ㄌㄞˊ", "到|ㄉㄠˋ", "山|ㄕㄢ", "上|ㄕㄤˋ", "的|ㄉㄜ˙", "一|ㄧˋ", "間|ㄐㄧㄢ", "小|ㄒㄧㄠˇ", "木|ㄇㄨˋ", "屋|ㄨ", "。|", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "人|ㄖㄣˊ", "住|ㄓㄨˋ", "，|", "屋|ㄨ", "子|ㄗ˙", "裡|ㄌㄧˇ", "冷|ㄌㄥˇ", "冷|ㄌㄥˇ", "清|ㄑㄧㄥ", "清|ㄑㄧㄥ", "的|ㄉㄜ˙", "。|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "送|ㄙㄨㄥˋ", "上|ㄕㄤˋ", "熱|ㄖㄜˋ", "湯|ㄊㄤ", "和|ㄏㄢˋ", "毛|ㄇㄠˊ", "毯|ㄊㄢˇ", "，|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "陪|ㄆㄟˊ", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "說|ㄕㄨㄛ", "話|ㄏㄨㄚˋ", "，|", "屋|ㄨ", "子|ㄗ˙", "裡|ㄌㄧˇ", "一|ㄧˊ", "下|ㄒㄧㄚˋ", "子|ㄗ˙", "熱|ㄖㄜˋ", "鬧|ㄋㄠˋ", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "。|"],
+      },
+      {
+        image: "assets/christmas/page-11.jpg",
+        audio: "assets/audio/christmas/page-11.mp3",
+        alt: "老奶奶拿出自己烤的餅乾，開心地和點點分享",
+        tokens: ["老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "拿|ㄋㄚˊ", "出|ㄔㄨ", "自|ㄗˋ", "己|ㄐㄧˇ", "烤|ㄎㄠˇ", "的|ㄉㄜ˙", "餅|ㄅㄧㄥˇ", "乾|ㄍㄢ", "，|", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "謝|ㄒㄧㄝˋ", "謝|ㄒㄧㄝˋ", "你|ㄋㄧˇ", "們|ㄇㄣ˙", "來|ㄌㄞˊ", "看|ㄎㄢˋ", "我|ㄨㄛˇ", "，|", "這|ㄓㄜˋ", "是|ㄕˋ", "我|ㄨㄛˇ", "最|ㄗㄨㄟˋ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "的|ㄉㄜ˙", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "節|ㄐㄧㄝˊ", "。|", "」|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "咬|ㄧㄠˇ", "了|ㄌㄜ˙", "一|ㄧˋ", "口|ㄎㄡˇ", "餅|ㄅㄧㄥˇ", "乾|ㄍㄢ", "，|", "心|ㄒㄧㄣ", "裡|ㄌㄧˇ", "想|ㄒㄧㄤˇ", "：|", "原|ㄩㄢˊ", "來|ㄌㄞˊ", "陪|ㄆㄟˊ", "伴|ㄅㄢˋ", "也|ㄧㄝˇ", "是|ㄕˋ", "一|ㄧˊ", "份|ㄈㄣˋ", "禮|ㄌㄧˇ", "物|ㄨˋ", "。|"],
+      },
+      {
+        image: "assets/christmas/page-12.jpg",
+        audio: "assets/audio/christmas/page-12.mp3",
+        alt: "雪橇上剩下最後一份沒有寫名字的禮物，點點很好奇",
+        tokens: ["天|ㄊㄧㄢ", "快|ㄎㄨㄞˋ", "亮|ㄌㄧㄤˋ", "了|ㄌㄜ˙", "，|", "雪|ㄒㄩㄝˇ", "橇|ㄑㄧㄠ", "上|ㄕㄤˋ", "只|ㄓˇ", "剩|ㄕㄥˋ", "最|ㄗㄨㄟˋ", "後|ㄏㄡˋ", "一|ㄧˊ", "份|ㄈㄣˋ", "禮|ㄌㄧˇ", "物|ㄨˋ", "，|", "上|ㄕㄤˋ", "面|ㄇㄧㄢˋ", "沒|ㄇㄟˊ", "有|ㄧㄡˇ", "寫|ㄒㄧㄝˇ", "名|ㄇㄧㄥˊ", "字|ㄗˋ", "。|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "好|ㄏㄠˇ", "奇|ㄑㄧˊ", "地|ㄉㄜ˙", "問|ㄨㄣˋ", "：|", "「|", "這|ㄓㄜˋ", "是|ㄕˋ", "要|ㄧㄠˋ", "送|ㄙㄨㄥˋ", "給|ㄍㄟˇ", "誰|ㄕㄟˊ", "的|ㄉㄜ˙", "呀|ㄧㄚ˙", "？|", "」|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "眨|ㄓㄚˇ", "眨|ㄓㄚˇ", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "說|ㄕㄨㄛ", "：|", "「|", "送|ㄙㄨㄥˋ", "給|ㄍㄟˇ", "今|ㄐㄧㄣ", "年|ㄋㄧㄢˊ", "最|ㄗㄨㄟˋ", "勇|ㄩㄥˇ", "敢|ㄍㄢˇ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "幫|ㄅㄤ", "手|ㄕㄡˇ", "。|", "」|"],
+      },
+      {
+        image: "assets/christmas/page-13.jpg",
+        audio: "assets/audio/christmas/page-13.mp3",
+        alt: "點點打開盒子，得到一條金色的小鈴鐺項鍊",
+        tokens: ["點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "打|ㄉㄚˇ", "開|ㄎㄞ", "盒|ㄏㄜˊ", "子|ㄗ˙", "，|", "裡|ㄌㄧˇ", "面|ㄇㄧㄢˋ", "是|ㄕˋ", "一|ㄧˋ", "條|ㄊㄧㄠˊ", "金|ㄐㄧㄣ", "色|ㄙㄜˋ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "鈴|ㄌㄧㄥˊ", "鐺|ㄉㄤ", "項|ㄒㄧㄤˋ", "鍊|ㄌㄧㄢˋ", "，|", "閃|ㄕㄢˇ", "閃|ㄕㄢˇ", "發|ㄈㄚ", "亮|ㄌㄧㄤˋ", "。|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "幫|ㄅㄤ", "他|ㄊㄚ", "掛|ㄍㄨㄚˋ", "上|ㄕㄤˋ", "，|", "說|ㄕㄨㄛ", "：|", "「|", "你|ㄋㄧˇ", "幫|ㄅㄤ", "了|ㄌㄜ˙", "小|ㄒㄧㄠˇ", "雪|ㄒㄩㄝˇ", "，|", "也|ㄧㄝˇ", "陪|ㄆㄟˊ", "了|ㄌㄜ˙", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "，|", "你|ㄋㄧˇ", "做|ㄗㄨㄛˋ", "得|ㄉㄜ˙", "很|ㄏㄣˇ", "好|ㄏㄠˇ", "。|", "」|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "開|ㄎㄞ", "心|ㄒㄧㄣ", "得|ㄉㄜ˙", "跳|ㄊㄧㄠˋ", "了|ㄌㄜ˙", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "。|"],
+      },
+      {
+        image: "assets/christmas/page-14.jpg",
+        audio: "assets/audio/christmas/page-14.mp3",
+        alt: "太陽出來了，點點和聖誕老人飛回北極，雪地閃閃發亮",
+        tokens: ["回|ㄏㄨㄟˊ", "北|ㄅㄟˇ", "極|ㄐㄧˊ", "的|ㄉㄜ˙", "路|ㄌㄨˋ", "上|ㄕㄤˋ", "，|", "太|ㄊㄞˋ", "陽|ㄧㄤˊ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "出|ㄔㄨ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "，|", "雪|ㄒㄩㄝˇ", "地|ㄉㄧˋ", "閃|ㄕㄢˇ", "閃|ㄕㄢˇ", "發|ㄈㄚ", "亮|ㄌㄧㄤˋ", "，|", "像|ㄒㄧㄤˋ", "撒|ㄙㄚˇ", "了|ㄌㄜ˙", "金|ㄐㄧㄣ", "粉|ㄈㄣˇ", "。|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "一|ㄧˋ", "點|ㄉㄧㄢˇ", "也|ㄧㄝˇ", "不|ㄅㄨˋ", "覺|ㄐㄩㄝˊ", "得|ㄉㄜ˙", "累|ㄌㄟˋ", "了|ㄌㄜ˙", "，|", "因|ㄧㄣ", "為|ㄨㄟˋ", "他|ㄊㄚ", "的|ㄉㄜ˙", "心|ㄒㄧㄣ", "裡|ㄌㄧˇ", "裝|ㄓㄨㄤ", "滿|ㄇㄢˇ", "了|ㄌㄜ˙", "溫|ㄨㄣ", "暖|ㄋㄨㄢˇ", "。|", "他|ㄊㄚ", "大|ㄉㄚˋ", "聲|ㄕㄥ", "說|ㄕㄨㄛ", "：|", "「|", "明|ㄇㄧㄥˊ", "年|ㄋㄧㄢˊ", "我|ㄨㄛˇ", "還|ㄏㄞˊ", "要|ㄧㄠˋ", "來|ㄌㄞˊ", "送|ㄙㄨㄥˋ", "禮|ㄌㄧˇ", "物|ㄨˋ", "！|", "」|"],
+      },
+      {
+        image: "assets/christmas/page-15.jpg",
+        audio: "assets/audio/christmas/page-15.mp3",
+        alt: "回到村子，大家跑出來迎接點點和聖誕老人",
+        tokens: ["回|ㄏㄨㄟˊ", "到|ㄉㄠˋ", "村|ㄘㄨㄣ", "子|ㄗ˙", "，|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "都|ㄉㄡ", "跑|ㄆㄠˇ", "出|ㄔㄨ", "來|ㄌㄞˊ", "迎|ㄧㄥˊ", "接|ㄐㄧㄝ", "他|ㄊㄚ", "們|ㄇㄣ˙", "。|", "媽|ㄇㄚ", "媽|ㄇㄚ˙", "抱|ㄅㄠˋ", "著|ㄓㄜ˙", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "說|ㄕㄨㄛ", "：|", "「|", "你|ㄋㄧˇ", "回|ㄏㄨㄟˊ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "！|", "」|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "老|ㄌㄠˇ", "人|ㄖㄣˊ", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "宣|ㄒㄩㄢ", "布|ㄅㄨˋ", "：|", "「|", "今|ㄐㄧㄣ", "年|ㄋㄧㄢˊ", "的|ㄉㄜ˙", "禮|ㄌㄧˇ", "物|ㄨˋ", "全|ㄑㄩㄢˊ", "部|ㄅㄨˋ", "送|ㄙㄨㄥˋ", "到|ㄉㄠˋ", "了|ㄌㄜ˙", "，|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "還|ㄏㄞˊ", "多|ㄉㄨㄛ", "送|ㄙㄨㄥˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "份|ㄈㄣˋ", "善|ㄕㄢˋ", "良|ㄌㄧㄤˊ", "。|", "」|"],
+      },
+      {
+        image: "assets/christmas/page-16.jpg",
+        audio: "assets/audio/christmas/page-16.mp3",
+        alt: "聖誕節早上孩子們拆禮物，點點在溫暖的毯子上睡著了",
+        tokens: ["聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "節|ㄐㄧㄝˊ", "的|ㄉㄜ˙", "早|ㄗㄠˇ", "上|ㄕㄤˋ", "，|", "孩|ㄏㄞˊ", "子|ㄗ˙", "們|ㄇㄣ˙", "拆|ㄔㄞ", "開|ㄎㄞ", "禮|ㄌㄧˇ", "物|ㄨˋ", "，|", "笑|ㄒㄧㄠˋ", "聲|ㄕㄥ", "傳|ㄔㄨㄢˊ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "遠|ㄩㄢˇ", "。|", "小|ㄒㄧㄠˇ", "雪|ㄒㄩㄝˇ", "抱|ㄅㄠˋ", "著|ㄓㄜ˙", "咪|ㄇㄧ", "咪|ㄇㄧ˙", "讀|ㄉㄨˊ", "故|ㄍㄨˋ", "事|ㄕˋ", "，|", "老|ㄌㄠˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "喝|ㄏㄜ", "著|ㄓㄜ˙", "熱|ㄖㄜˋ", "湯|ㄊㄤ", "微|ㄨㄟˊ", "笑|ㄒㄧㄠˋ", "。|", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "在|ㄗㄞˋ", "溫|ㄨㄣ", "暖|ㄋㄨㄢˇ", "的|ㄉㄜ˙", "毯|ㄊㄢˇ", "子|ㄗ˙", "上|ㄕㄤˋ", "睡|ㄕㄨㄟˋ", "著|ㄓㄜ˙", "了|ㄌㄜ˙", "，|", "做|ㄗㄨㄛˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "甜|ㄊㄧㄢˊ", "甜|ㄊㄧㄢˊ", "的|ㄉㄜ˙", "夢|ㄇㄥˋ", "。|", "聖|ㄕㄥˋ", "誕|ㄉㄢˋ", "快|ㄎㄨㄞˋ", "樂|ㄌㄜˋ", "！|"],
+      },
+    ],
+    quiz: [
+      {
+        question: "點點第一次跟聖誕老人去做什麼？",
+        options: ["送禮物", "找雪人", "滑雪"],
+        answer: 0,
+        praise: "對了！點點第一次去送禮物。",
+      },
+      {
+        question: "小雪為什麼哭？",
+        options: ["肚子餓", "小貓咪咪不見了", "想睡覺"],
+        answer: 1,
+        praise: "沒錯，咪咪不見了，她好擔心。",
+      },
+      {
+        question: "點點在哪裡找到咪咪？",
+        options: ["屋頂上", "雪橇裡", "大樹的樹洞裡"],
+        answer: 2,
+        praise: "答對了！咪咪躲在樹洞裡。",
+      },
+      {
+        question: "最後一份禮物送給誰？",
+        options: ["老奶奶", "點點", "阿哲"],
+        answer: 1,
+        praise: "對了！是送給勇敢的點點。",
+      },
+      {
+        question: "點點學到了什麼？",
+        options: ["飛得快最重要", "陪伴和善良也是禮物", "要早點睡覺"],
+        answer: 1,
+        praise: "好棒！你都記住了。",
+      },
+    ],
+  },
+  {
+    id: "tortoise",
+    title: "龜兔賽跑",
+    titleZhuyin: ["ㄍㄨㄟ", "ㄊㄨˋ", "ㄙㄞˋ", "ㄆㄠˇ"],
+    subtitle: "慢慢一步一步不放棄",
+    cover: "assets/tortoise/cover.jpg",
+    coverAlt: "小烏龜慢慢和兔子跳跳在森林小路上比賽，動物朋友們在旁邊加油",
+    "assets/audio/momotaro/cover.mp3": "assets/audio/tortoise/cover.mp3",
+    pages: [
+      {
+        image: "assets/tortoise/page-01.jpg",
+        audio: "assets/audio/tortoise/page-01.mp3",
+        alt: "小烏龜慢慢在森林裡的池塘邊慢慢走，朋友們開心地看著他",
+        tokens: ["森|ㄙㄣ", "林|ㄌㄧㄣˊ", "裡|ㄌㄧˇ", "住|ㄓㄨˋ", "著|ㄓㄜ˙", "小|ㄒㄧㄠˇ", "烏|ㄨ", "龜|ㄍㄨㄟ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "和|ㄏㄢˋ", "兔|ㄊㄨˋ", "子|ㄗ˙", "跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "。|", "跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "跑|ㄆㄠˇ", "得|ㄉㄜ˙", "很|ㄏㄣˇ", "快|ㄎㄨㄞˋ", "，|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "走|ㄗㄡˇ", "路|ㄌㄨˋ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "的|ㄉㄜ˙", "。|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "一|ㄧˊ", "步|ㄅㄨˋ", "一|ㄧˊ", "步|ㄅㄨˋ", "走|ㄗㄡˇ", "，|", "去|ㄑㄩˋ", "看|ㄎㄢˋ", "花|ㄏㄨㄚ", "、|", "去|ㄑㄩˋ", "河|ㄏㄜˊ", "邊|ㄅㄧㄢ", "喝|ㄏㄜ", "水|ㄕㄨㄟˇ", "，|", "日|ㄖˋ", "子|ㄗ˙", "過|ㄍㄨㄛˋ", "得|ㄉㄜ˙", "很|ㄏㄣˇ", "快|ㄎㄨㄞˋ", "樂|ㄌㄜˋ", "，|", "森|ㄙㄣ", "林|ㄌㄧㄣˊ", "裡|ㄌㄧˇ", "的|ㄉㄜ˙", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "都|ㄉㄡ", "很|ㄏㄣˇ", "喜|ㄒㄧˇ", "歡|ㄏㄨㄢ", "他|ㄊㄚ", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-02.jpg",
+        audio: "assets/audio/tortoise/page-02.mp3",
+        alt: "跳跳笑慢慢走得慢，慢慢笑著回答他",
+        tokens: ["跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "常|ㄔㄤˊ", "常|ㄔㄤˊ", "笑|ㄒㄧㄠˋ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "：|", "「|", "你|ㄋㄧˇ", "走|ㄗㄡˇ", "得|ㄉㄜ˙", "這|ㄓㄜˋ", "麼|ㄇㄜ˙", "慢|ㄇㄢˋ", "，|", "什|ㄕㄣˊ", "麼|ㄇㄜ˙", "時|ㄕˊ", "候|ㄏㄡˋ", "才|ㄘㄞˊ", "到|ㄉㄠˋ", "得|ㄉㄜ˙", "了|ㄌㄜ˙", "遠|ㄩㄢˇ", "方|ㄈㄤ", "呀|ㄧㄚ˙", "？|", "」|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "不|ㄅㄨˋ", "生|ㄕㄥ", "氣|ㄑㄧˋ", "，|", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "一|ㄧˊ", "步|ㄅㄨˋ", "一|ㄧˊ", "步|ㄅㄨˋ", "走|ㄗㄡˇ", "，|", "也|ㄧㄝˇ", "能|ㄋㄥˊ", "到|ㄉㄠˋ", "很|ㄏㄣˇ", "遠|ㄩㄢˇ", "的|ㄉㄜ˙", "地|ㄉㄧˋ", "方|ㄈㄤ", "，|", "你|ㄋㄧˇ", "等|ㄉㄥˇ", "著|ㄓㄜ˙", "看|ㄎㄢˋ", "吧|ㄅㄚ˙", "。|", "」|"],
+      },
+      {
+        image: "assets/tortoise/page-03.jpg",
+        audio: "assets/audio/tortoise/page-03.mp3",
+        alt: "動物們聚在起跑線旁，狐狸裁判拿著哨子，慢慢和跳跳準備比賽",
+        tokens: ["一|ㄧˋ", "天|ㄊㄧㄢ", "，|", "跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "來|ㄌㄞˊ", "比|ㄅㄧˇ", "賽|ㄙㄞˋ", "，|", "看|ㄎㄢˋ", "誰|ㄕㄟˊ", "先|ㄒㄧㄢ", "跑|ㄆㄠˇ", "到|ㄉㄠˋ", "山|ㄕㄢ", "上|ㄕㄤˋ", "的|ㄉㄜ˙", "大|ㄉㄚˋ", "樹|ㄕㄨˋ", "下|ㄒㄧㄚˋ", "！|", "」|", "動|ㄉㄨㄥˋ", "物|ㄨˋ", "們|ㄇㄣ˙", "都|ㄉㄡ", "跑|ㄆㄠˇ", "來|ㄌㄞˊ", "看|ㄎㄢˋ", "，|", "狐|ㄏㄨˊ", "狸|ㄌㄧˊ", "先|ㄒㄧㄢ", "生|ㄕㄥ", "當|ㄉㄤ", "裁|ㄘㄞˊ", "判|ㄆㄢˋ", "。|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "頭|ㄊㄡˊ", "說|ㄕㄨㄛ", "：|", "「|", "好|ㄏㄠˇ", "，|", "我|ㄨㄛˇ", "參|ㄘㄢ", "加|ㄐㄧㄚ", "，|", "我|ㄨㄛˇ", "會|ㄏㄨㄟˋ", "努|ㄋㄨˇ", "力|ㄌㄧˋ", "走|ㄗㄡˇ", "到|ㄉㄠˋ", "最|ㄗㄨㄟˋ", "後|ㄏㄡˋ", "。|", "」|"],
+      },
+      {
+        image: "assets/tortoise/page-04.jpg",
+        audio: "assets/audio/tortoise/page-04.mp3",
+        alt: "比賽開始，跳跳像風一樣衝出去，慢慢一步一步往前爬",
+        tokens: ["哨|ㄕㄠˋ", "子|ㄗ˙", "一|ㄧˋ", "吹|ㄔㄨㄟ", "，|", "跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "像|ㄒㄧㄤˋ", "風|ㄈㄥ", "一|ㄧˊ", "樣|ㄧㄤˋ", "衝|ㄔㄨㄥ", "出|ㄔㄨ", "去|ㄑㄩˋ", "，|", "一|ㄧˊ", "下|ㄒㄧㄚˋ", "子|ㄗ˙", "就|ㄐㄧㄡˋ", "不|ㄅㄨˊ", "見|ㄐㄧㄢˋ", "了|ㄌㄜ˙", "。|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "大|ㄉㄚˋ", "聲|ㄕㄥ", "喊|ㄏㄢˇ", "：|", "「|", "跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "加|ㄐㄧㄚ", "油|ㄧㄡˊ", "！|", "」|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "也|ㄧㄝˇ", "出|ㄔㄨ", "發|ㄈㄚ", "了|ㄌㄜ˙", "，|", "一|ㄧˊ", "步|ㄅㄨˋ", "一|ㄧˊ", "步|ㄅㄨˋ", "往|ㄨㄤˇ", "前|ㄑㄧㄢˊ", "爬|ㄆㄚˊ", "，|", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "看|ㄎㄢˋ", "著|ㄓㄜ˙", "前|ㄑㄧㄢˊ", "面|ㄇㄧㄢˋ", "的|ㄉㄜ˙", "路|ㄌㄨˋ", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-05.jpg",
+        audio: "assets/audio/tortoise/page-05.mp3",
+        alt: "慢慢爬過小橋，路邊的花和蝴蝶陪著他",
+        tokens: ["慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "爬|ㄆㄚˊ", "呀|ㄧㄚ˙", "爬|ㄆㄚˊ", "，|", "爬|ㄆㄚˊ", "過|ㄍㄨㄛˋ", "草|ㄘㄠˇ", "地|ㄉㄧˋ", "，|", "爬|ㄆㄚˊ", "過|ㄍㄨㄛˋ", "小|ㄒㄧㄠˇ", "橋|ㄑㄧㄠˊ", "，|", "一|ㄧˋ", "點|ㄉㄧㄢˇ", "也|ㄧㄝˇ", "不|ㄅㄨˋ", "停|ㄊㄧㄥˊ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "。|", "路|ㄌㄨˋ", "邊|ㄅㄧㄢ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "花|ㄏㄨㄚ", "對|ㄉㄨㄟˋ", "他|ㄊㄚ", "說|ㄕㄨㄛ", "：|", "「|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "加|ㄐㄧㄚ", "油|ㄧㄡˊ", "！|", "」|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "頭|ㄊㄡˊ", "，|", "繼|ㄐㄧˋ", "續|ㄒㄩˋ", "往|ㄨㄤˇ", "前|ㄑㄧㄢˊ", "走|ㄗㄡˇ", "，|", "一|ㄧˋ", "點|ㄉㄧㄢˇ", "也|ㄧㄝˇ", "不|ㄅㄨˋ", "想|ㄒㄧㄤˇ", "停|ㄊㄧㄥˊ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-06.jpg",
+        audio: "assets/audio/tortoise/page-06.mp3",
+        alt: "跳跳回頭看，慢慢還在好遠的地方，他得意地叉著腰",
+        tokens: ["跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "跑|ㄆㄠˇ", "到|ㄉㄠˋ", "半|ㄅㄢˋ", "路|ㄌㄨˋ", "，|", "回|ㄏㄨㄟˊ", "頭|ㄊㄡˊ", "一|ㄧˊ", "看|ㄎㄢˋ", "，|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "還|ㄏㄞˊ", "在|ㄗㄞˋ", "好|ㄏㄠˇ", "遠|ㄩㄢˇ", "好|ㄏㄠˇ", "遠|ㄩㄢˇ", "的|ㄉㄜ˙", "地|ㄉㄧˋ", "方|ㄈㄤ", "。|", "他|ㄊㄚ", "得|ㄉㄜ˙", "意|ㄧˋ", "地|ㄉㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "烏|ㄨ", "龜|ㄍㄨㄟ", "這|ㄓㄜˋ", "麼|ㄇㄜ˙", "慢|ㄇㄢˋ", "，|", "我|ㄨㄛˇ", "先|ㄒㄧㄢ", "休|ㄒㄧㄡ", "息|ㄒㄧˊ", "一|ㄧˊ", "下|ㄒㄧㄚˋ", "，|", "睡|ㄕㄨㄟˋ", "個|ㄍㄜˋ", "午|ㄨˇ", "覺|ㄐㄩㄝˊ", "也|ㄧㄝˇ", "沒|ㄇㄟˊ", "關|ㄍㄨㄢ", "係|ㄒㄧˋ", "。|", "」|"],
+      },
+      {
+        image: "assets/tortoise/page-07.jpg",
+        audio: "assets/audio/tortoise/page-07.mp3",
+        alt: "跳跳躺在大樹下睡著了，樹葉輕輕落下",
+        tokens: ["跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "躺|ㄊㄤˇ", "在|ㄗㄞˋ", "大|ㄉㄚˋ", "樹|ㄕㄨˋ", "下|ㄒㄧㄚˋ", "，|", "風|ㄈㄥ", "吹|ㄔㄨㄟ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "舒|ㄕㄨ", "服|ㄈㄨˊ", "，|", "他|ㄊㄚ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "閉|ㄅㄧˋ", "上|ㄕㄤˋ", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "睡|ㄕㄨㄟˋ", "著|ㄓㄜ˙", "了|ㄌㄜ˙", "。|", "樹|ㄕㄨˋ", "葉|ㄧㄝˋ", "沙|ㄕㄚ", "沙|ㄕㄚ", "響|ㄒㄧㄤˇ", "，|", "小|ㄒㄧㄠˇ", "鳥|ㄋㄧㄠˇ", "在|ㄗㄞˋ", "旁|ㄆㄤˊ", "邊|ㄅㄧㄢ", "唱|ㄔㄤˋ", "歌|ㄍㄜ", "，|", "他|ㄊㄚ", "睡|ㄕㄨㄟˋ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "香|ㄒㄧㄤ", "好|ㄏㄠˇ", "香|ㄒㄧㄤ", "，|", "夢|ㄇㄥˋ", "見|ㄐㄧㄢˋ", "自|ㄗˋ", "己|ㄐㄧˇ", "贏|ㄧㄥˊ", "了|ㄌㄜ˙", "比|ㄅㄧˇ", "賽|ㄙㄞˋ", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-08.jpg",
+        audio: "assets/audio/tortoise/page-08.mp3",
+        alt: "太陽好大，慢慢流著汗，還是努力往前爬",
+        tokens: ["慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "爬|ㄆㄚˊ", "呀|ㄧㄚ˙", "爬|ㄆㄚˊ", "，|", "太|ㄊㄞˋ", "陽|ㄧㄤˊ", "好|ㄏㄠˇ", "大|ㄉㄚˋ", "，|", "汗|ㄏㄢˋ", "一|ㄧˋ", "直|ㄓˊ", "流|ㄌㄧㄡˊ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "。|", "他|ㄊㄚ", "的|ㄉㄜ˙", "腳|ㄐㄧㄠˇ", "好|ㄏㄠˇ", "痠|ㄙㄨㄢ", "，|", "可|ㄎㄜˇ", "是|ㄕˋ", "他|ㄊㄚ", "想|ㄒㄧㄤˇ", "起|ㄑㄧˇ", "比|ㄅㄧˇ", "賽|ㄙㄞˋ", "，|", "又|ㄧㄡˋ", "繼|ㄐㄧˋ", "續|ㄒㄩˋ", "往|ㄨㄤˇ", "前|ㄑㄧㄢˊ", "爬|ㄆㄚˊ", "。|", "一|ㄧˊ", "步|ㄅㄨˋ", "，|", "又|ㄧㄡˋ", "一|ㄧˊ", "步|ㄅㄨˋ", "，|", "他|ㄊㄚ", "沒|ㄇㄟˊ", "有|ㄧㄡˇ", "停|ㄊㄧㄥˊ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "，|", "心|ㄒㄧㄣ", "裡|ㄌㄧˇ", "一|ㄧˋ", "直|ㄓˊ", "想|ㄒㄧㄤˇ", "著|ㄓㄜ˙", "終|ㄓㄨㄥ", "點|ㄉㄧㄢˇ", "的|ㄉㄜ˙", "大|ㄉㄚˋ", "樹|ㄕㄨˋ", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-09.jpg",
+        audio: "assets/audio/tortoise/page-09.mp3",
+        alt: "小鳥飛來和慢慢說話，慢慢笑著說他不放棄",
+        tokens: ["小|ㄒㄧㄠˇ", "鳥|ㄋㄧㄠˇ", "飛|ㄈㄟ", "過|ㄍㄨㄛˋ", "來|ㄌㄞˊ", "問|ㄨㄣˋ", "：|", "「|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "，|", "你|ㄋㄧˇ", "累|ㄌㄟˋ", "不|ㄅㄨˊ", "累|ㄌㄟˋ", "呀|ㄧㄚ˙", "？|", "」|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "累|ㄌㄟˋ", "，|", "可|ㄎㄜˇ", "是|ㄕˋ", "我|ㄨㄛˇ", "不|ㄅㄨˊ", "放|ㄈㄤˋ", "棄|ㄑㄧˋ", "。|", "只|ㄓˇ", "要|ㄧㄠˋ", "一|ㄧˋ", "直|ㄓˊ", "往|ㄨㄤˇ", "前|ㄑㄧㄢˊ", "走|ㄗㄡˇ", "，|", "就|ㄐㄧㄡˋ", "會|ㄏㄨㄟˋ", "越|ㄩㄝˋ", "來|ㄌㄞˊ", "越|ㄩㄝˋ", "靠|ㄎㄠˋ", "近|ㄐㄧㄣˋ", "終|ㄓㄨㄥ", "點|ㄉㄧㄢˇ", "，|", "我|ㄨㄛˇ", "相|ㄒㄧㄤ", "信|ㄒㄧㄣˋ", "我|ㄨㄛˇ", "做|ㄗㄨㄛˋ", "得|ㄉㄜ˙", "到|ㄉㄠˋ", "。|", "」|"],
+      },
+      {
+        image: "assets/tortoise/page-10.jpg",
+        audio: "assets/audio/tortoise/page-10.mp3",
+        alt: "慢慢繞過大石頭，爬上小山坡，望著前方的大樹",
+        tokens: ["前|ㄑㄧㄢˊ", "面|ㄇㄧㄢˋ", "有|ㄧㄡˇ", "一|ㄧˊ", "塊|ㄎㄨㄞˋ", "大|ㄉㄚˋ", "石|ㄕˊ", "頭|ㄊㄡˊ", "擋|ㄉㄤˇ", "住|ㄓㄨˋ", "路|ㄌㄨˋ", "，|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "繞|ㄖㄠˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "大|ㄉㄚˋ", "圈|ㄑㄩㄢ", "，|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "爬|ㄆㄚˊ", "過|ㄍㄨㄛˋ", "去|ㄑㄩˋ", "。|", "爬|ㄆㄚˊ", "上|ㄕㄤˋ", "小|ㄒㄧㄠˇ", "山|ㄕㄢ", "坡|ㄆㄛ", "的|ㄉㄜ˙", "時|ㄕˊ", "候|ㄏㄡˋ", "，|", "他|ㄊㄚ", "喘|ㄔㄨㄢˇ", "著|ㄓㄜ˙", "氣|ㄑㄧˋ", "，|", "可|ㄎㄜˇ", "是|ㄕˋ", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "一|ㄧˋ", "直|ㄓˊ", "看|ㄎㄢˋ", "著|ㄓㄜ˙", "前|ㄑㄧㄢˊ", "方|ㄈㄤ", "的|ㄉㄜ˙", "大|ㄉㄚˋ", "樹|ㄕㄨˋ", "，|", "腳|ㄐㄧㄠˇ", "步|ㄅㄨˋ", "越|ㄩㄝˋ", "來|ㄌㄞˊ", "越|ㄩㄝˋ", "穩|ㄨㄣˇ", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-11.jpg",
+        audio: "assets/audio/tortoise/page-11.mp3",
+        alt: "跳跳睡著了，夢見自己拿著大獎盃",
+        tokens: ["跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "還|ㄏㄞˊ", "在|ㄗㄞˋ", "睡|ㄕㄨㄟˋ", "覺|ㄐㄧㄠˋ", "，|", "做|ㄗㄨㄛˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "好|ㄏㄠˇ", "美|ㄇㄟˇ", "的|ㄉㄜ˙", "夢|ㄇㄥˋ", "。|", "他|ㄊㄚ", "夢|ㄇㄥˋ", "見|ㄐㄧㄢˋ", "自|ㄗˋ", "己|ㄐㄧˇ", "拿|ㄋㄚˊ", "著|ㄓㄜ˙", "大|ㄉㄚˋ", "獎|ㄐㄧㄤˇ", "盃|ㄅㄟ", "，|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "為|ㄨㄟˋ", "他|ㄊㄚ", "拍|ㄆㄞ", "手|ㄕㄡˇ", "。|", "他|ㄊㄚ", "翻|ㄈㄢ", "個|ㄍㄜˋ", "身|ㄕㄣ", "，|", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "夢|ㄇㄥˋ", "話|ㄏㄨㄚˋ", "，|", "完|ㄨㄢˊ", "全|ㄑㄩㄢˊ", "忘|ㄨㄤˋ", "了|ㄌㄜ˙", "比|ㄅㄧˇ", "賽|ㄙㄞˋ", "，|", "也|ㄧㄝˇ", "忘|ㄨㄤˋ", "了|ㄌㄜ˙", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "還|ㄏㄞˊ", "在|ㄗㄞˋ", "往|ㄨㄤˇ", "前|ㄑㄧㄢˊ", "爬|ㄆㄚˊ", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-12.jpg",
+        audio: "assets/audio/tortoise/page-12.mp3",
+        alt: "慢慢輕輕爬過睡著的跳跳，終點就在前面",
+        tokens: ["慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "爬|ㄆㄚˊ", "到|ㄉㄠˋ", "大|ㄉㄚˋ", "樹|ㄕㄨˋ", "下|ㄒㄧㄚˋ", "，|", "看|ㄎㄢˋ", "見|ㄐㄧㄢˋ", "睡|ㄕㄨㄟˋ", "著|ㄓㄜ˙", "的|ㄉㄜ˙", "跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "。|", "他|ㄊㄚ", "沒|ㄇㄟˊ", "有|ㄧㄡˇ", "吵|ㄔㄠˇ", "醒|ㄒㄧㄥˇ", "他|ㄊㄚ", "，|", "輕|ㄑㄧㄥ", "輕|ㄑㄧㄥ", "地|ㄉㄜ˙", "從|ㄘㄨㄥˊ", "旁|ㄆㄤˊ", "邊|ㄅㄧㄢ", "爬|ㄆㄚˊ", "過|ㄍㄨㄛˋ", "去|ㄑㄩˋ", "。|", "終|ㄓㄨㄥ", "點|ㄉㄧㄢˇ", "就|ㄐㄧㄡˋ", "在|ㄗㄞˋ", "前|ㄑㄧㄢˊ", "面|ㄇㄧㄢˋ", "了|ㄌㄜ˙", "，|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "的|ㄉㄜ˙", "心|ㄒㄧㄣ", "跳|ㄊㄧㄠˋ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "快|ㄎㄨㄞˋ", "好|ㄏㄠˇ", "快|ㄎㄨㄞˋ", "，|", "他|ㄊㄚ", "知|ㄓ", "道|ㄉㄠˋ", "自|ㄗˋ", "己|ㄐㄧˇ", "快|ㄎㄨㄞˋ", "到|ㄉㄠˋ", "了|ㄌㄜ˙", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-13.jpg",
+        audio: "assets/audio/tortoise/page-13.mp3",
+        alt: "慢慢衝過終點線，動物們拍手歡呼",
+        tokens: ["動|ㄉㄨㄥˋ", "物|ㄨˋ", "們|ㄇㄣ˙", "在|ㄗㄞˋ", "終|ㄓㄨㄥ", "點|ㄉㄧㄢˇ", "大|ㄉㄚˋ", "聲|ㄕㄥ", "喊|ㄏㄢˇ", "：|", "「|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "加|ㄐㄧㄚ", "油|ㄧㄡˊ", "！|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "加|ㄐㄧㄚ", "油|ㄧㄡˊ", "！|", "」|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "用|ㄩㄥˋ", "力|ㄌㄧˋ", "爬|ㄆㄚˊ", "，|", "最|ㄗㄨㄟˋ", "後|ㄏㄡˋ", "一|ㄧˊ", "步|ㄅㄨˋ", "—|", "—|", "到|ㄉㄠˋ", "了|ㄌㄜ˙", "！|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "拍|ㄆㄞ", "手|ㄕㄡˇ", "歡|ㄏㄨㄢ", "呼|ㄏㄨ", "，|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "開|ㄎㄞ", "心|ㄒㄧㄣ", "得|ㄉㄜ˙", "笑|ㄒㄧㄠˋ", "了|ㄌㄜ˙", "，|", "眼|ㄧㄢˇ", "淚|ㄌㄟˋ", "都|ㄉㄡ", "快|ㄎㄨㄞˋ", "掉|ㄉㄧㄠˋ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-14.jpg",
+        audio: "assets/audio/tortoise/page-14.mp3",
+        alt: "跳跳醒來揉揉眼睛，發現比賽已經結束了",
+        tokens: ["這|ㄓㄜˋ", "時|ㄕˊ", "候|ㄏㄡˋ", "，|", "跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "醒|ㄒㄧㄥˇ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "。|", "他|ㄊㄚ", "揉|ㄖㄡˊ", "揉|ㄖㄡˊ", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "，|", "一|ㄧˊ", "看|ㄎㄢˋ", "，|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "已|ㄧˇ", "經|ㄐㄧㄥ", "在|ㄗㄞˋ", "終|ㄓㄨㄥ", "點|ㄉㄧㄢˇ", "了|ㄌㄜ˙", "！|", "跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "趕|ㄍㄢˇ", "快|ㄎㄨㄞˋ", "跑|ㄆㄠˇ", "過|ㄍㄨㄛˋ", "去|ㄑㄩˋ", "，|", "可|ㄎㄜˇ", "是|ㄕˋ", "比|ㄅㄧˇ", "賽|ㄙㄞˋ", "已|ㄧˇ", "經|ㄐㄧㄥ", "結|ㄐㄧㄝˊ", "束|ㄕㄨˋ", "了|ㄌㄜ˙", "，|", "他|ㄊㄚ", "低|ㄉㄧ", "下|ㄒㄧㄚˋ", "頭|ㄊㄡˊ", "，|", "很|ㄏㄣˇ", "不|ㄅㄨˋ", "好|ㄏㄠˇ", "意|ㄧˋ", "思|ㄙ", "，|", "耳|ㄦˇ", "朵|ㄉㄨㄛˇ", "都|ㄉㄡ", "垂|ㄔㄨㄟˊ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "。|"],
+      },
+      {
+        image: "assets/tortoise/page-15.jpg",
+        audio: "assets/audio/tortoise/page-15.mp3",
+        alt: "跳跳低下頭向慢慢道歉，兩個人握握手",
+        tokens: ["跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "走|ㄗㄡˇ", "到|ㄉㄠˋ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "面|ㄇㄧㄢˋ", "前|ㄑㄧㄢˊ", "說|ㄕㄨㄛ", "：|", "「|", "對|ㄉㄨㄟˋ", "不|ㄅㄨˋ", "起|ㄑㄧˇ", "，|", "我|ㄨㄛˇ", "不|ㄅㄨˋ", "該|ㄍㄞ", "笑|ㄒㄧㄠˋ", "你|ㄋㄧˇ", "，|", "也|ㄧㄝˇ", "不|ㄅㄨˋ", "該|ㄍㄞ", "在|ㄗㄞˋ", "比|ㄅㄧˇ", "賽|ㄙㄞˋ", "的|ㄉㄜ˙", "時|ㄕˊ", "候|ㄏㄡˋ", "睡|ㄕㄨㄟˋ", "覺|ㄐㄧㄠˋ", "。|", "」|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "沒|ㄇㄟˊ", "關|ㄍㄨㄢ", "係|ㄒㄧˋ", "，|", "下|ㄒㄧㄚˋ", "次|ㄘˋ", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "再|ㄗㄞˋ", "一|ㄧˋ", "起|ㄑㄧˇ", "比|ㄅㄧˇ", "賽|ㄙㄞˋ", "，|", "我|ㄨㄛˇ", "會|ㄏㄨㄟˋ", "陪|ㄆㄟˊ", "你|ㄋㄧˇ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "跑|ㄆㄠˇ", "。|", "」|"],
+      },
+      {
+        image: "assets/tortoise/page-16.jpg",
+        audio: "assets/audio/tortoise/page-16.mp3",
+        alt: "慢慢和跳跳跟森林朋友一起野餐，大家笑得好開心",
+        tokens: ["從|ㄘㄨㄥˊ", "那|ㄋㄚˋ", "天|ㄊㄧㄢ", "起|ㄑㄧˇ", "，|", "跳|ㄊㄧㄠˋ", "跳|ㄊㄧㄠ˙", "不|ㄅㄨˊ", "再|ㄗㄞˋ", "驕|ㄐㄧㄠ", "傲|ㄠˋ", "了|ㄌㄜ˙", "，|", "他|ㄊㄚ", "學|ㄒㄩㄝˊ", "會|ㄏㄨㄟˋ", "認|ㄖㄣˋ", "真|ㄓㄣ", "做|ㄗㄨㄛˋ", "事|ㄕˋ", "、|", "不|ㄅㄨˋ", "偷|ㄊㄡ", "懶|ㄌㄢˇ", "。|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "還|ㄏㄞˊ", "是|ㄕˋ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "地|ㄉㄜ˙", "走|ㄗㄡˇ", "，|", "可|ㄎㄜˇ", "是|ㄕˋ", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "都|ㄉㄡ", "很|ㄏㄣˇ", "快|ㄎㄨㄞˋ", "樂|ㄌㄜˋ", "。|", "森|ㄙㄣ", "林|ㄌㄧㄣˊ", "裡|ㄌㄧˇ", "的|ㄉㄜ˙", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "們|ㄇㄣ˙", "，|", "變|ㄅㄧㄢˋ", "得|ㄉㄜ˙", "更|ㄍㄥˋ", "要|ㄧㄠˋ", "好|ㄏㄠˇ", "了|ㄌㄜ˙", "，|", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "一|ㄧˋ", "起|ㄑㄧˇ", "玩|ㄨㄢˊ", "、|", "一|ㄧˋ", "起|ㄑㄧˇ", "運|ㄩㄣˋ", "動|ㄉㄨㄥˋ", "。|"],
+      },
+    ],
+    quiz: [
+      {
+        question: "誰常常笑慢慢走路慢？",
+        options: ["狐狸先生", "兔子跳跳", "小鳥"],
+        answer: 1,
+        praise: "對了，是跳跳笑他。",
+      },
+      {
+        question: "比賽的時候，跳跳做了什麼？",
+        options: ["一直跑到終點", "在大樹下睡覺", "回家吃飯"],
+        answer: 1,
+        praise: "沒錯，他睡著了。",
+      },
+      {
+        question: "慢慢累的時候怎麼樣？",
+        options: ["停下來睡覺", "回家了", "不放棄一直往前爬"],
+        answer: 2,
+        praise: "好棒！慢慢沒有放棄。",
+      },
+      {
+        question: "誰先到終點？",
+        options: ["跳跳", "慢慢", "狐狸先生"],
+        answer: 1,
+        praise: "答對了！慢慢先到了。",
+      },
+      {
+        question: "比賽後，跳跳學到了什麼？",
+        options: ["不要驕傲、要認真做事", "跑得快就好", "睡覺最重要"],
+        answer: 0,
+        praise: "對了！跳跳變得不驕傲了。",
+      },
+    ],
+  },
+  {
+    id: "pigs",
+    title: "三隻小豬",
+    titleZhuyin: ["ㄙㄢ", "ㄓ", "ㄒㄧㄠˇ", "ㄓㄨ"],
+    subtitle: "用心蓋房子的小弟",
+    cover: "assets/pigs/cover.jpg",
+    coverAlt: "三隻小豬站在堅固的磚頭房子前，後面有稻草房子和木頭房子",
+    "assets/audio/momotaro/cover.mp3": "assets/audio/pigs/cover.mp3",
+    pages: [
+      {
+        image: "assets/pigs/page-01.jpg",
+        audio: "assets/audio/pigs/page-01.mp3",
+        alt: "豬媽媽揮手送三隻小豬出門，他們要自己蓋房子",
+        tokens: ["豬|ㄓㄨ", "媽|ㄇㄚ", "媽|ㄇㄚ˙", "有|ㄧㄡˇ", "三|ㄙㄢ", "個|ㄍㄜˋ", "孩|ㄏㄞˊ", "子|ㄗ˙", "：|", "大|ㄉㄚˋ", "哥|ㄍㄜ", "、|", "二|ㄦˋ", "哥|ㄍㄜ", "和|ㄏㄢˋ", "小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "。|", "他|ㄊㄚ", "們|ㄇㄣ˙", "長|ㄓㄤˇ", "大|ㄉㄚˋ", "了|ㄌㄜ˙", "，|", "要|ㄧㄠˋ", "自|ㄗˋ", "己|ㄐㄧˇ", "蓋|ㄍㄞˋ", "房|ㄈㄤˊ", "子|ㄗ˙", "。|", "媽|ㄇㄚ", "媽|ㄇㄚ˙", "說|ㄕㄨㄛ", "：|", "「|", "蓋|ㄍㄞˋ", "房|ㄈㄤˊ", "子|ㄗ˙", "要|ㄧㄠˋ", "用|ㄩㄥˋ", "心|ㄒㄧㄣ", "，|", "遇|ㄩˋ", "到|ㄉㄠˋ", "困|ㄎㄨㄣˋ", "難|ㄋㄢˊ", "不|ㄅㄨˊ", "要|ㄧㄠˋ", "怕|ㄆㄚˋ", "，|", "要|ㄧㄠˋ", "互|ㄏㄨˋ", "相|ㄒㄧㄤ", "幫|ㄅㄤ", "忙|ㄇㄤˊ", "，|", "這|ㄓㄜˋ", "樣|ㄧㄤˋ", "才|ㄘㄞˊ", "是|ㄕˋ", "最|ㄗㄨㄟˋ", "棒|ㄅㄤˋ", "的|ㄉㄜ˙", "兄|ㄒㄩㄥ", "弟|ㄉㄧˋ", "。|", "」|"],
+      },
+      {
+        image: "assets/pigs/page-02.jpg",
+        audio: "assets/audio/pigs/page-02.mp3",
+        alt: "大哥用稻草蓋好房子，躺在草地上睡覺",
+        tokens: ["大|ㄉㄚˋ", "哥|ㄍㄜ", "最|ㄗㄨㄟˋ", "喜|ㄒㄧˇ", "歡|ㄏㄨㄢ", "玩|ㄨㄢˊ", "，|", "他|ㄊㄚ", "用|ㄩㄥˋ", "稻|ㄉㄠˋ", "草|ㄘㄠˇ", "蓋|ㄍㄞˋ", "房|ㄈㄤˊ", "子|ㄗ˙", "，|", "一|ㄧˊ", "下|ㄒㄧㄚˋ", "子|ㄗ˙", "就|ㄐㄧㄡˋ", "蓋|ㄍㄞˋ", "好|ㄏㄠˇ", "了|ㄌㄜ˙", "。|", "他|ㄊㄚ", "躺|ㄊㄤˇ", "在|ㄗㄞˋ", "草|ㄘㄠˇ", "地|ㄉㄧˋ", "上|ㄕㄤˋ", "，|", "翹|ㄑㄧㄠˋ", "著|ㄓㄜ˙", "腳|ㄐㄧㄠˇ", "說|ㄕㄨㄛ", "：|", "「|", "這|ㄓㄜˋ", "樣|ㄧㄤˋ", "就|ㄐㄧㄡˋ", "夠|ㄍㄡˋ", "了|ㄌㄜ˙", "，|", "我|ㄨㄛˇ", "要|ㄧㄠˋ", "去|ㄑㄩˋ", "玩|ㄨㄢˊ", "了|ㄌㄜ˙", "，|", "誰|ㄕㄟˊ", "也|ㄧㄝˇ", "不|ㄅㄨˊ", "要|ㄧㄠˋ", "來|ㄌㄞˊ", "吵|ㄔㄠˇ", "我|ㄨㄛˇ", "！|", "」|"],
+      },
+      {
+        image: "assets/pigs/page-03.jpg",
+        audio: "assets/audio/pigs/page-03.mp3",
+        alt: "二哥敲敲打打蓋木頭房子，蓋好就睡午覺",
+        tokens: ["二|ㄦˋ", "哥|ㄍㄜ", "用|ㄩㄥˋ", "木|ㄇㄨˋ", "頭|ㄊㄡˊ", "蓋|ㄍㄞˋ", "房|ㄈㄤˊ", "子|ㄗ˙", "，|", "敲|ㄑㄧㄠ", "敲|ㄑㄧㄠ", "打|ㄉㄚˇ", "打|ㄉㄚˇ", "，|", "半|ㄅㄢˋ", "天|ㄊㄧㄢ", "就|ㄐㄧㄡˋ", "蓋|ㄍㄞˋ", "好|ㄏㄠˇ", "了|ㄌㄜ˙", "。|", "他|ㄊㄚ", "拍|ㄆㄞ", "拍|ㄆㄞ˙", "手|ㄕㄡˇ", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "的|ㄉㄜ˙", "房|ㄈㄤˊ", "子|ㄗ˙", "比|ㄅㄧˇ", "大|ㄉㄚˋ", "哥|ㄍㄜ", "的|ㄉㄜ˙", "堅|ㄐㄧㄢ", "固|ㄍㄨˋ", "多|ㄉㄨㄛ", "了|ㄌㄜ˙", "！|", "」|", "然|ㄖㄢˊ", "後|ㄏㄡˋ", "跑|ㄆㄠˇ", "去|ㄑㄩˋ", "睡|ㄕㄨㄟˋ", "午|ㄨˇ", "覺|ㄐㄩㄝˊ", "，|", "睡|ㄕㄨㄟˋ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "香|ㄒㄧㄤ", "好|ㄏㄠˇ", "香|ㄒㄧㄤ", "。|"],
+      },
+      {
+        image: "assets/pigs/page-04.jpg",
+        audio: "assets/audio/pigs/page-04.mp3",
+        alt: "小弟一塊一塊疊磚頭蓋房子，哥哥們在旁邊笑他慢",
+        tokens: ["小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "用|ㄩㄥˋ", "磚|ㄓㄨㄢ", "頭|ㄊㄡˊ", "一|ㄧˊ", "塊|ㄎㄨㄞˋ", "一|ㄧˊ", "塊|ㄎㄨㄞˋ", "蓋|ㄍㄞˋ", "，|", "蓋|ㄍㄞˋ", "了|ㄌㄜ˙", "好|ㄏㄠˇ", "多|ㄉㄨㄛ", "天|ㄊㄧㄢ", "，|", "手|ㄕㄡˇ", "都|ㄉㄡ", "痠|ㄙㄨㄢ", "了|ㄌㄜ˙", "。|", "哥|ㄍㄜ", "哥|ㄍㄜ˙", "們|ㄇㄣ˙", "笑|ㄒㄧㄠˋ", "他|ㄊㄚ", "：|", "「|", "你|ㄋㄧˇ", "太|ㄊㄞˋ", "慢|ㄇㄢˋ", "了|ㄌㄜ˙", "！|", "」|", "小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "蓋|ㄍㄞˋ", "，|", "房|ㄈㄤˊ", "子|ㄗ˙", "才|ㄘㄞˊ", "會|ㄏㄨㄟˋ", "堅|ㄐㄧㄢ", "固|ㄍㄨˋ", "，|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "也|ㄧㄝˇ", "吹|ㄔㄨㄟ", "不|ㄅㄨˊ", "倒|ㄉㄠˋ", "。|", "」|"],
+      },
+      {
+        image: "assets/pigs/page-05.jpg",
+        audio: "assets/audio/pigs/page-05.mp3",
+        alt: "晚上三兄弟一起吃晚餐，月亮升起來了",
+        tokens: ["房|ㄈㄤˊ", "子|ㄗ˙", "都|ㄉㄡ", "蓋|ㄍㄞˋ", "好|ㄏㄠˇ", "了|ㄌㄜ˙", "，|", "三|ㄙㄢ", "兄|ㄒㄩㄥ", "弟|ㄉㄧˋ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "地|ㄉㄜ˙", "住|ㄓㄨˋ", "進|ㄐㄧㄣˋ", "自|ㄗˋ", "己|ㄐㄧˇ", "的|ㄉㄜ˙", "家|ㄐㄧㄚ", "。|", "晚|ㄨㄢˇ", "上|ㄕㄤˋ", "，|", "他|ㄊㄚ", "們|ㄇㄣ˙", "一|ㄧˋ", "起|ㄑㄧˇ", "吃|ㄔ", "晚|ㄨㄢˇ", "餐|ㄘㄢ", "，|", "說|ㄕㄨㄛ", "說|ㄕㄨㄛ", "笑|ㄒㄧㄠˋ", "笑|ㄒㄧㄠˋ", "。|", "森|ㄙㄣ", "林|ㄌㄧㄣˊ", "裡|ㄌㄧˇ", "的|ㄉㄜ˙", "風|ㄈㄥ", "吹|ㄔㄨㄟ", "過|ㄍㄨㄛˋ", "來|ㄌㄞˊ", "，|", "樹|ㄕㄨˋ", "葉|ㄧㄝˋ", "沙|ㄕㄚ", "沙|ㄕㄚ", "響|ㄒㄧㄤˇ", "，|", "月|ㄩㄝˋ", "亮|ㄌㄧㄤˋ", "慢|ㄇㄢˋ", "慢|ㄇㄢ˙", "升|ㄕㄥ", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "。|"],
+      },
+      {
+        image: "assets/pigs/page-06.jpg",
+        audio: "assets/audio/pigs/page-06.mp3",
+        alt: "大野狼站在稻草房子前大喊，大哥躲在門後",
+        tokens: ["一|ㄧˋ", "天|ㄊㄧㄢ", "，|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "。|", "他|ㄊㄚ", "站|ㄓㄢˋ", "在|ㄗㄞˋ", "大|ㄉㄚˋ", "哥|ㄍㄜ", "的|ㄉㄜ˙", "稻|ㄉㄠˋ", "草|ㄘㄠˇ", "房|ㄈㄤˊ", "子|ㄗ˙", "前|ㄑㄧㄢˊ", "，|", "大|ㄉㄚˋ", "聲|ㄕㄥ", "說|ㄕㄨㄛ", "：|", "「|", "小|ㄒㄧㄠˇ", "豬|ㄓㄨ", "小|ㄒㄧㄠˇ", "豬|ㄓㄨ", "，|", "讓|ㄖㄤˋ", "我|ㄨㄛˇ", "進|ㄐㄧㄣˋ", "去|ㄑㄩˋ", "！|", "」|", "大|ㄉㄚˋ", "哥|ㄍㄜ", "躲|ㄉㄨㄛˇ", "在|ㄗㄞˋ", "門|ㄇㄣˊ", "後|ㄏㄡˋ", "面|ㄇㄧㄢˋ", "，|", "發|ㄈㄚ", "著|ㄓㄜ˙", "抖|ㄉㄡˇ", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "才|ㄘㄞˊ", "不|ㄅㄨˊ", "要|ㄧㄠˋ", "！|", "」|"],
+      },
+      {
+        image: "assets/pigs/page-07.jpg",
+        audio: "assets/audio/pigs/page-07.mp3",
+        alt: "大野狼用力一吹，稻草房子被吹倒了，大哥趕快跑走",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "深|ㄕㄣ", "深|ㄕㄣ", "吸|ㄒㄧ", "一|ㄧˋ", "口|ㄎㄡˇ", "氣|ㄑㄧˋ", "，|", "用|ㄩㄥˋ", "力|ㄌㄧˋ", "一|ㄧˋ", "吹|ㄔㄨㄟ", "—|", "—|", "呼|ㄏㄨ", "！|", "稻|ㄉㄠˋ", "草|ㄘㄠˇ", "房|ㄈㄤˊ", "子|ㄗ˙", "被|ㄅㄟˋ", "吹|ㄔㄨㄟ", "倒|ㄉㄠˋ", "了|ㄌㄜ˙", "！|", "大|ㄉㄚˋ", "哥|ㄍㄜ", "嚇|ㄒㄧㄚˋ", "得|ㄉㄜ˙", "跑|ㄆㄠˇ", "呀|ㄧㄚ˙", "跑|ㄆㄠˇ", "，|", "跑|ㄆㄠˇ", "到|ㄉㄠˋ", "二|ㄦˋ", "哥|ㄍㄜ", "家|ㄐㄧㄚ", "，|", "兩|ㄌㄧㄤˇ", "個|ㄍㄜˋ", "人|ㄖㄣˊ", "把|ㄅㄚˇ", "門|ㄇㄣˊ", "鎖|ㄙㄨㄛˇ", "得|ㄉㄜ˙", "緊|ㄐㄧㄣˇ", "緊|ㄐㄧㄣˇ", "的|ㄉㄜ˙", "，|", "心|ㄒㄧㄣ", "跳|ㄊㄧㄠˋ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "快|ㄎㄨㄞˋ", "。|"],
+      },
+      {
+        image: "assets/pigs/page-08.jpg",
+        audio: "assets/audio/pigs/page-08.mp3",
+        alt: "大野狼在木頭房子前大喊，兩隻小豬抱在一起",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "追|ㄓㄨㄟ", "到|ㄉㄠˋ", "木|ㄇㄨˋ", "頭|ㄊㄡˊ", "房|ㄈㄤˊ", "子|ㄗ˙", "前|ㄑㄧㄢˊ", "，|", "又|ㄧㄡˋ", "大|ㄉㄚˋ", "聲|ㄕㄥ", "喊|ㄏㄢˇ", "：|", "「|", "小|ㄒㄧㄠˇ", "豬|ㄓㄨ", "小|ㄒㄧㄠˇ", "豬|ㄓㄨ", "，|", "讓|ㄖㄤˋ", "我|ㄨㄛˇ", "進|ㄐㄧㄣˋ", "去|ㄑㄩˋ", "！|", "」|", "大|ㄉㄚˋ", "哥|ㄍㄜ", "和|ㄏㄢˋ", "二|ㄦˋ", "哥|ㄍㄜ", "抱|ㄅㄠˋ", "在|ㄗㄞˋ", "一|ㄧˋ", "起|ㄑㄧˇ", "，|", "大|ㄉㄚˋ", "聲|ㄕㄥ", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "才|ㄘㄞˊ", "不|ㄅㄨˊ", "要|ㄧㄠˋ", "，|", "你|ㄋㄧˇ", "快|ㄎㄨㄞˋ", "走|ㄗㄡˇ", "開|ㄎㄞ", "！|", "」|"],
+      },
+      {
+        image: "assets/pigs/page-09.jpg",
+        audio: "assets/audio/pigs/page-09.mp3",
+        alt: "大野狼吹倒木頭房子，兩隻小豬跑向磚頭房子",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "吸|ㄒㄧ", "氣|ㄑㄧˋ", "用|ㄩㄥˋ", "力|ㄌㄧˋ", "吹|ㄔㄨㄟ", "，|", "呼|ㄏㄨ", "—|", "—|", "呼|ㄏㄨ", "—|", "—|", "木|ㄇㄨˋ", "頭|ㄊㄡˊ", "房|ㄈㄤˊ", "子|ㄗ˙", "搖|ㄧㄠˊ", "來|ㄌㄞˊ", "搖|ㄧㄠˊ", "去|ㄑㄩˋ", "，|", "也|ㄧㄝˇ", "被|ㄅㄟˋ", "吹|ㄔㄨㄟ", "倒|ㄉㄠˋ", "了|ㄌㄜ˙", "！|", "兩|ㄌㄧㄤˇ", "隻|ㄓ", "小|ㄒㄧㄠˇ", "豬|ㄓㄨ", "跑|ㄆㄠˇ", "呀|ㄧㄚ˙", "跑|ㄆㄠˇ", "，|", "跑|ㄆㄠˇ", "到|ㄉㄠˋ", "小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "的|ㄉㄜ˙", "磚|ㄓㄨㄢ", "頭|ㄊㄡˊ", "房|ㄈㄤˊ", "子|ㄗ˙", "裡|ㄌㄧˇ", "，|", "趕|ㄍㄢˇ", "快|ㄎㄨㄞˋ", "把|ㄅㄚˇ", "門|ㄇㄣˊ", "關|ㄍㄨㄢ", "上|ㄕㄤˋ", "。|"],
+      },
+      {
+        image: "assets/pigs/page-10.jpg",
+        audio: "assets/audio/pigs/page-10.mp3",
+        alt: "三兄弟在磚頭房子裡抱在一起，大野狼的影子在窗外",
+        tokens: ["小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "把|ㄅㄚˇ", "門|ㄇㄣˊ", "關|ㄍㄨㄢ", "好|ㄏㄠˇ", "，|", "安|ㄢ", "慰|ㄨㄟˋ", "哥|ㄍㄜ", "哥|ㄍㄜ˙", "們|ㄇㄣ˙", "：|", "「|", "別|ㄅㄧㄝˊ", "怕|ㄆㄚˋ", "，|", "我|ㄨㄛˇ", "的|ㄉㄜ˙", "房|ㄈㄤˊ", "子|ㄗ˙", "很|ㄏㄣˇ", "堅|ㄐㄧㄢ", "固|ㄍㄨˋ", "。|", "」|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "在|ㄗㄞˋ", "門|ㄇㄣˊ", "外|ㄨㄞˋ", "大|ㄉㄚˋ", "喊|ㄏㄢˇ", "，|", "聲|ㄕㄥ", "音|ㄧㄣ", "好|ㄏㄠˇ", "大|ㄉㄚˋ", "好|ㄏㄠˇ", "大|ㄉㄚˋ", "，|", "三|ㄙㄢ", "兄|ㄒㄩㄥ", "弟|ㄉㄧˋ", "緊|ㄐㄧㄣˇ", "緊|ㄐㄧㄣˇ", "抱|ㄅㄠˋ", "在|ㄗㄞˋ", "一|ㄧˋ", "起|ㄑㄧˇ", "，|", "可|ㄎㄜˇ", "是|ㄕˋ", "小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "一|ㄧˋ", "點|ㄉㄧㄢˇ", "也|ㄧㄝˇ", "不|ㄅㄨˊ", "怕|ㄆㄚˋ", "。|"],
+      },
+      {
+        image: "assets/pigs/page-11.jpg",
+        audio: "assets/audio/pigs/page-11.mp3",
+        alt: "大野狼用力吹，磚頭房子一動也不動",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "用|ㄩㄥˋ", "力|ㄌㄧˋ", "吹|ㄔㄨㄟ", "，|", "呼|ㄏㄨ", "！|", "呼|ㄏㄨ", "！|", "呼|ㄏㄨ", "！|", "磚|ㄓㄨㄢ", "頭|ㄊㄡˊ", "房|ㄈㄤˊ", "子|ㄗ˙", "一|ㄧˊ", "動|ㄉㄨㄥˋ", "也|ㄧㄝˇ", "不|ㄅㄨˊ", "動|ㄉㄨㄥˋ", "。|", "他|ㄊㄚ", "吹|ㄔㄨㄟ", "得|ㄉㄜ˙", "臉|ㄌㄧㄢˇ", "都|ㄉㄡ", "紅|ㄏㄨㄥˊ", "了|ㄌㄜ˙", "，|", "房|ㄈㄤˊ", "子|ㄗ˙", "還|ㄏㄞˊ", "是|ㄕˋ", "好|ㄏㄠˇ", "好|ㄏㄠˇ", "的|ㄉㄜ˙", "，|", "連|ㄌㄧㄢˊ", "一|ㄧˊ", "塊|ㄎㄨㄞˋ", "磚|ㄓㄨㄢ", "頭|ㄊㄡˊ", "都|ㄉㄡ", "沒|ㄇㄟˊ", "有|ㄧㄡˇ", "掉|ㄉㄧㄠˋ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "，|", "房|ㄈㄤˊ", "子|ㄗ˙", "穩|ㄨㄣˇ", "穩|ㄨㄣˇ", "的|ㄉㄜ˙", "。|"],
+      },
+      {
+        image: "assets/pigs/page-12.jpg",
+        audio: "assets/audio/pigs/page-12.mp3",
+        alt: "大野狼爬上屋頂想從煙囪進去，小弟準備了一大盆泡泡水",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "想|ㄒㄧㄤˇ", "從|ㄘㄨㄥˊ", "煙|ㄧㄢ", "囪|ㄘㄨㄥ", "爬|ㄆㄚˊ", "進|ㄐㄧㄣˋ", "去|ㄑㄩˋ", "。|", "小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "聽|ㄊㄧㄥ", "見|ㄐㄧㄢˋ", "屋|ㄨ", "頂|ㄉㄧㄥˇ", "的|ㄉㄜ˙", "聲|ㄕㄥ", "音|ㄧㄣ", "，|", "趕|ㄍㄢˇ", "快|ㄎㄨㄞˋ", "把|ㄅㄚˇ", "一|ㄧˊ", "大|ㄉㄚˋ", "盆|ㄆㄣˊ", "泡|ㄆㄠˋ", "泡|ㄆㄠˋ", "水|ㄕㄨㄟˇ", "放|ㄈㄤˋ", "在|ㄗㄞˋ", "壁|ㄅㄧˋ", "爐|ㄌㄨˊ", "旁|ㄆㄤˊ", "邊|ㄅㄧㄢ", "，|", "躲|ㄉㄨㄛˇ", "在|ㄗㄞˋ", "門|ㄇㄣˊ", "後|ㄏㄡˋ", "面|ㄇㄧㄢˋ", "偷|ㄊㄡ", "偷|ㄊㄡ", "看|ㄎㄢˋ", "，|", "哥|ㄍㄜ", "哥|ㄍㄜ˙", "們|ㄇㄣ˙", "也|ㄧㄝˇ", "屏|ㄅㄧㄥˇ", "住|ㄓㄨˋ", "呼|ㄏㄨ", "吸|ㄒㄧ", "。|"],
+      },
+      {
+        image: "assets/pigs/page-13.jpg",
+        audio: "assets/audio/pigs/page-13.mp3",
+        alt: "大野狼掉進泡泡水裡，頭上都是泡泡，三隻小豬笑了",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "從|ㄘㄨㄥˊ", "煙|ㄧㄢ", "囪|ㄘㄨㄥ", "滑|ㄏㄨㄚˊ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "，|", "撲|ㄆㄨ", "通|ㄊㄨㄥ", "！|", "掉|ㄉㄧㄠˋ", "進|ㄐㄧㄣˋ", "泡|ㄆㄠˋ", "泡|ㄆㄠˋ", "水|ㄕㄨㄟˇ", "裡|ㄌㄧˇ", "，|", "頭|ㄊㄡˊ", "上|ㄕㄤˋ", "都|ㄉㄡ", "是|ㄕˋ", "泡|ㄆㄠˋ", "泡|ㄆㄠˋ", "，|", "像|ㄒㄧㄤˋ", "戴|ㄉㄞˋ", "了|ㄌㄜ˙", "一|ㄧˋ", "頂|ㄉㄧㄥˇ", "白|ㄅㄞˊ", "帽|ㄇㄠˋ", "子|ㄗ˙", "。|", "三|ㄙㄢ", "隻|ㄓ", "小|ㄒㄧㄠˇ", "豬|ㄓㄨ", "忍|ㄖㄣˇ", "不|ㄅㄨˊ", "住|ㄓㄨˋ", "笑|ㄒㄧㄠˋ", "了|ㄌㄜ˙", "出|ㄔㄨ", "來|ㄌㄞˊ", "，|", "笑|ㄒㄧㄠˋ", "得|ㄉㄜ˙", "肚|ㄉㄨˋ", "子|ㄗ˙", "好|ㄏㄠˇ", "痛|ㄊㄨㄥˋ", "。|"],
+      },
+      {
+        image: "assets/pigs/page-14.jpg",
+        audio: "assets/audio/pigs/page-14.mp3",
+        alt: "大野狼濕答答地跑回森林，三兄弟開心揮手",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "爬|ㄆㄚˊ", "出|ㄔㄨ", "窗|ㄔㄨㄤ", "戶|ㄏㄨˋ", "，|", "濕|ㄕ", "答|ㄉㄚˊ", "答|ㄉㄚˊ", "地|ㄉㄜ˙", "跑|ㄆㄠˇ", "回|ㄏㄨㄟˊ", "森|ㄙㄣ", "林|ㄌㄧㄣˊ", "，|", "再|ㄗㄞˋ", "也|ㄧㄝˇ", "不|ㄅㄨˋ", "敢|ㄍㄢˇ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "。|", "三|ㄙㄢ", "兄|ㄒㄩㄥ", "弟|ㄉㄧˋ", "抱|ㄅㄠˋ", "在|ㄗㄞˋ", "一|ㄧˋ", "起|ㄑㄧˇ", "歡|ㄏㄨㄢ", "呼|ㄏㄨ", "：|", "「|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "安|ㄢ", "全|ㄑㄩㄢˊ", "了|ㄌㄜ˙", "！|", "小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "的|ㄉㄜ˙", "房|ㄈㄤˊ", "子|ㄗ˙", "真|ㄓㄣ", "堅|ㄐㄧㄢ", "固|ㄍㄨˋ", "，|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "以|ㄧˇ", "後|ㄏㄡˋ", "都|ㄉㄡ", "要|ㄧㄠˋ", "用|ㄩㄥˋ", "心|ㄒㄧㄣ", "做|ㄗㄨㄛˋ", "事|ㄕˋ", "！|", "」|"],
+      },
+      {
+        image: "assets/pigs/page-15.jpg",
+        audio: "assets/audio/pigs/page-15.mp3",
+        alt: "大哥和二哥低下頭向小弟道歉",
+        tokens: ["大|ㄉㄚˋ", "哥|ㄍㄜ", "和|ㄏㄢˋ", "二|ㄦˋ", "哥|ㄍㄜ", "低|ㄉㄧ", "下|ㄒㄧㄚˋ", "頭|ㄊㄡˊ", "說|ㄕㄨㄛ", "：|", "「|", "小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "，|", "對|ㄉㄨㄟˋ", "不|ㄅㄨˋ", "起|ㄑㄧˇ", "，|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "不|ㄅㄨˋ", "該|ㄍㄞ", "笑|ㄒㄧㄠˋ", "你|ㄋㄧˇ", "。|", "」|", "小|ㄒㄧㄠˇ", "弟|ㄉㄧˋ", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "沒|ㄇㄟˊ", "關|ㄍㄨㄢ", "係|ㄒㄧˋ", "，|", "我|ㄨㄛˇ", "們|ㄇㄣ˙", "一|ㄧˋ", "起|ㄑㄧˇ", "把|ㄅㄚˇ", "房|ㄈㄤˊ", "子|ㄗ˙", "蓋|ㄍㄞˋ", "得|ㄉㄜ˙", "更|ㄍㄥˋ", "堅|ㄐㄧㄢ", "固|ㄍㄨˋ", "吧|ㄅㄚ˙", "，|", "這|ㄓㄜˋ", "次|ㄘˋ", "我|ㄨㄛˇ", "教|ㄐㄧㄠˋ", "你|ㄋㄧˇ", "們|ㄇㄣ˙", "。|", "」|"],
+      },
+      {
+        image: "assets/pigs/page-16.jpg",
+        audio: "assets/audio/pigs/page-16.mp3",
+        alt: "三兄弟一起蓋磚頭房子，晚上在堅固的房子裡吃晚餐",
+        tokens: ["三|ㄙㄢ", "兄|ㄒㄩㄥ", "弟|ㄉㄧˋ", "一|ㄧˋ", "起|ㄑㄧˇ", "用|ㄩㄥˋ", "磚|ㄓㄨㄢ", "頭|ㄊㄡˊ", "蓋|ㄍㄞˋ", "了|ㄌㄜ˙", "新|ㄒㄧㄣ", "房|ㄈㄤˊ", "子|ㄗ˙", "，|", "還|ㄏㄞˊ", "種|ㄓㄨㄥˋ", "了|ㄌㄜ˙", "花|ㄏㄨㄚ", "、|", "做|ㄗㄨㄛˋ", "了|ㄌㄜ˙", "小|ㄒㄧㄠˇ", "花|ㄏㄨㄚ", "園|ㄩㄢˊ", "。|", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "晚|ㄨㄢˇ", "上|ㄕㄤˋ", "，|", "他|ㄊㄚ", "們|ㄇㄣ˙", "在|ㄗㄞˋ", "堅|ㄐㄧㄢ", "固|ㄍㄨˋ", "的|ㄉㄜ˙", "房|ㄈㄤˊ", "子|ㄗ˙", "裡|ㄌㄧˇ", "吃|ㄔ", "晚|ㄨㄢˇ", "餐|ㄘㄢ", "、|", "說|ㄕㄨㄛ", "故|ㄍㄨˋ", "事|ㄕˋ", "，|", "過|ㄍㄨㄛˋ", "得|ㄉㄜ˙", "快|ㄎㄨㄞˋ", "樂|ㄌㄜˋ", "又|ㄧㄡˋ", "安|ㄢ", "心|ㄒㄧㄣ", "，|", "再|ㄗㄞˋ", "也|ㄧㄝˇ", "不|ㄅㄨˊ", "怕|ㄆㄚˋ", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "。|"],
+      },
+    ],
+    quiz: [
+      {
+        question: "大哥用什麼蓋房子？",
+        options: ["磚頭", "稻草", "木頭"],
+        answer: 1,
+        praise: "對了，大哥用稻草蓋房子。",
+      },
+      {
+        question: "小弟用什麼蓋房子？",
+        options: ["磚頭", "稻草", "紙"],
+        answer: 0,
+        praise: "沒錯，小弟用磚頭慢慢蓋。",
+      },
+      {
+        question: "大野狼怎麼弄倒稻草房子？",
+        options: ["用腳踢", "用力吹", "用水沖"],
+        answer: 1,
+        praise: "答對了，他用力一吹！",
+      },
+      {
+        question: "大野狼從煙囪滑下來，掉進什麼裡面？",
+        options: ["熱湯", "泡泡水", "泥巴"],
+        answer: 1,
+        praise: "對了，滿頭都是泡泡！",
+      },
+      {
+        question: "這個故事告訴我們什麼？",
+        options: ["做事要用心，房子才堅固", "睡覺最重要", "跑得快就好"],
+        answer: 0,
+        praise: "好棒！用心做事最重要。",
+      },
+    ],
+  },
+  {
+    id: "red-riding-hood",
+    title: "小紅帽",
+    titleZhuyin: ["ㄒㄧㄠˇ", "ㄏㄨㄥˊ", "ㄇㄠˋ"],
+    subtitle: "送蛋糕給奶奶的小紅帽",
+    cover: "assets/red-riding-hood/cover.jpg",
+    coverAlt: "小紅帽戴著紅帽子，提著裝蛋糕的籃子，走在森林小路上",
+    "assets/audio/momotaro/cover.mp3": "assets/audio/red-riding-hood/cover.mp3",
+    pages: [
+      {
+        image: "assets/red-riding-hood/page-01.jpg",
+        audio: "assets/audio/red-riding-hood/page-01.mp3",
+        alt: "奶奶幫小紅帽戴上紅帽子，小紅帽笑得好開心",
+        tokens: ["小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "住|ㄓㄨˋ", "在|ㄗㄞˋ", "森|ㄙㄣ", "林|ㄌㄧㄣˊ", "邊|ㄅㄧㄢ", "的|ㄉㄜ˙", "小|ㄒㄧㄠˇ", "村|ㄘㄨㄣ", "子|ㄗ˙", "，|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "送|ㄙㄨㄥˋ", "她|ㄊㄚ", "一|ㄧˋ", "頂|ㄉㄧㄥˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "子|ㄗ˙", "，|", "她|ㄊㄚ", "每|ㄇㄟˇ", "天|ㄊㄧㄢ", "都|ㄉㄡ", "戴|ㄉㄞˋ", "著|ㄓㄜ˙", "。|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "都|ㄉㄡ", "叫|ㄐㄧㄠˋ", "她|ㄊㄚ", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "，|", "她|ㄊㄚ", "笑|ㄒㄧㄠˋ", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "彎|ㄨㄢ", "彎|ㄨㄢ", "的|ㄉㄜ˙", "，|", "好|ㄏㄠˇ", "可|ㄎㄜˇ", "愛|ㄞˋ", "，|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "都|ㄉㄡ", "很|ㄏㄣˇ", "喜|ㄒㄧˇ", "歡|ㄏㄨㄢ", "她|ㄊㄚ", "。|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-02.jpg",
+        audio: "assets/audio/red-riding-hood/page-02.mp3",
+        alt: "媽媽把裝著蛋糕和果汁的籃子交給小紅帽，揮手送她出門",
+        tokens: ["一|ㄧˋ", "天|ㄊㄧㄢ", "，|", "媽|ㄇㄚ", "媽|ㄇㄚ˙", "說|ㄕㄨㄛ", "：|", "「|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "生|ㄕㄥ", "病|ㄅㄧㄥˋ", "了|ㄌㄜ˙", "，|", "你|ㄋㄧˇ", "把|ㄅㄚˇ", "蛋|ㄉㄢˋ", "糕|ㄍㄠ", "和|ㄏㄢˋ", "果|ㄍㄨㄛˇ", "汁|ㄓ", "送|ㄙㄨㄥˋ", "去|ㄑㄩˋ", "給|ㄍㄟˇ", "她|ㄊㄚ", "。|", "記|ㄐㄧˋ", "住|ㄓㄨˋ", "，|", "走|ㄗㄡˇ", "大|ㄉㄚˋ", "路|ㄌㄨˋ", "，|", "不|ㄅㄨˊ", "要|ㄧㄠˋ", "跑|ㄆㄠˇ", "到|ㄉㄠˋ", "森|ㄙㄣ", "林|ㄌㄧㄣˊ", "深|ㄕㄣ", "處|ㄔㄨˋ", "去|ㄑㄩˋ", "喔|ㄛ", "。|", "」|", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "頭|ㄊㄡˊ", "，|", "提|ㄊㄧˊ", "著|ㄓㄜ˙", "籃|ㄌㄢˊ", "子|ㄗ˙", "開|ㄎㄞ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "心|ㄒㄧㄣ", "出|ㄔㄨ", "發|ㄈㄚ", "了|ㄌㄜ˙", "。|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-03.jpg",
+        audio: "assets/audio/red-riding-hood/page-03.mp3",
+        alt: "小紅帽在森林小路上邊走邊唱歌，鳥兒在旁邊飛",
+        tokens: ["森|ㄙㄣ", "林|ㄌㄧㄣˊ", "裡|ㄌㄧˇ", "的|ㄉㄜ˙", "路|ㄌㄨˋ", "彎|ㄨㄢ", "彎|ㄨㄢ", "的|ㄉㄜ˙", "，|", "鳥|ㄋㄧㄠˇ", "兒|ㄦˊ", "在|ㄗㄞˋ", "唱|ㄔㄤˋ", "歌|ㄍㄜ", "，|", "花|ㄏㄨㄚ", "兒|ㄦˊ", "好|ㄏㄠˇ", "香|ㄒㄧㄤ", "。|", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "一|ㄧˋ", "邊|ㄅㄧㄢ", "走|ㄗㄡˇ", "一|ㄧˋ", "邊|ㄅㄧㄢ", "唱|ㄔㄤˋ", "歌|ㄍㄜ", "，|", "籃|ㄌㄢˊ", "子|ㄗ˙", "裡|ㄌㄧˇ", "的|ㄉㄜ˙", "蛋|ㄉㄢˋ", "糕|ㄍㄠ", "香|ㄒㄧㄤ", "噴|ㄆㄣ", "噴|ㄆㄣ", "的|ㄉㄜ˙", "，|", "她|ㄊㄚ", "想|ㄒㄧㄤˇ", "快|ㄎㄨㄞˋ", "點|ㄉㄧㄢˇ", "見|ㄐㄧㄢˋ", "到|ㄉㄠˋ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "，|", "陪|ㄆㄟˊ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "說|ㄕㄨㄛ", "說|ㄕㄨㄛ", "話|ㄏㄨㄚˋ", "。|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-04.jpg",
+        audio: "assets/audio/red-riding-hood/page-04.mp3",
+        alt: "大野狼從樹後走出來，笑著跟小紅帽說話",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "從|ㄘㄨㄥˊ", "樹|ㄕㄨˋ", "後|ㄏㄡˋ", "走|ㄗㄡˇ", "出|ㄔㄨ", "來|ㄌㄞˊ", "，|", "笑|ㄒㄧㄠˋ", "著|ㄓㄜ˙", "問|ㄨㄣˋ", "：|", "「|", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "，|", "你|ㄋㄧˇ", "要|ㄧㄠˋ", "去|ㄑㄩˋ", "哪|ㄋㄚˇ", "裡|ㄌㄧˇ", "呀|ㄧㄚ˙", "？|", "」|", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "說|ㄕㄨㄛ", "：|", "「|", "我|ㄨㄛˇ", "要|ㄧㄠˋ", "去|ㄑㄩˋ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "家|ㄐㄧㄚ", "，|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "住|ㄓㄨˋ", "在|ㄗㄞˋ", "森|ㄙㄣ", "林|ㄌㄧㄣˊ", "那|ㄋㄚˋ", "邊|ㄅㄧㄢ", "的|ㄉㄜ˙", "大|ㄉㄚˋ", "樹|ㄕㄨˋ", "下|ㄒㄧㄚˋ", "，|", "我|ㄨㄛˇ", "要|ㄧㄠˋ", "送|ㄙㄨㄥˋ", "蛋|ㄉㄢˋ", "糕|ㄍㄠ", "給|ㄍㄟˇ", "她|ㄊㄚ", "。|", "」|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-05.jpg",
+        audio: "assets/audio/red-riding-hood/page-05.mp3",
+        alt: "大野狼指著花叢，小紅帽走進花叢摘花",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "轉|ㄓㄨㄢˇ", "了|ㄌㄜ˙", "轉|ㄓㄨㄢˇ", "，|", "想|ㄒㄧㄤˇ", "了|ㄌㄜ˙", "一|ㄧˊ", "個|ㄍㄜˋ", "壞|ㄏㄨㄞˋ", "主|ㄓㄨˇ", "意|ㄧˋ", "。|", "他|ㄊㄚ", "說|ㄕㄨㄛ", "：|", "「|", "那|ㄋㄚˋ", "邊|ㄅㄧㄢ", "的|ㄉㄜ˙", "花|ㄏㄨㄚ", "更|ㄍㄥˋ", "漂|ㄆㄧㄠˋ", "亮|ㄌㄧㄤˋ", "，|", "你|ㄋㄧˇ", "去|ㄑㄩˋ", "摘|ㄓㄞ", "一|ㄧˊ", "束|ㄕㄨˋ", "給|ㄍㄟˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "吧|ㄅㄚ˙", "！|", "」|", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "想|ㄒㄧㄤˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "一|ㄧˊ", "定|ㄉㄧㄥˋ", "喜|ㄒㄧˇ", "歡|ㄏㄨㄢ", "，|", "就|ㄐㄧㄡˋ", "走|ㄗㄡˇ", "進|ㄐㄧㄣˋ", "花|ㄏㄨㄚ", "叢|ㄘㄨㄥˊ", "裡|ㄌㄧˇ", "，|", "摘|ㄓㄞ", "了|ㄌㄜ˙", "一|ㄧˋ", "朵|ㄉㄨㄛˇ", "又|ㄧㄡˋ", "一|ㄧˋ", "朵|ㄉㄨㄛˇ", "漂|ㄆㄧㄠˋ", "亮|ㄌㄧㄤˋ", "的|ㄉㄜ˙", "花|ㄏㄨㄚ", "。|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-06.jpg",
+        audio: "assets/audio/red-riding-hood/page-06.mp3",
+        alt: "大野狼先到奶奶家，敲敲門裝成小紅帽",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "跑|ㄆㄠˇ", "小|ㄒㄧㄠˇ", "路|ㄌㄨˋ", "，|", "先|ㄒㄧㄢ", "到|ㄉㄠˋ", "了|ㄌㄜ˙", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "家|ㄐㄧㄚ", "。|", "他|ㄊㄚ", "敲|ㄑㄧㄠ", "敲|ㄑㄧㄠ", "門|ㄇㄣˊ", "，|", "裝|ㄓㄨㄤ", "成|ㄔㄥˊ", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "的|ㄉㄜ˙", "聲|ㄕㄥ", "音|ㄧㄣ", "說|ㄕㄨㄛ", "：|", "「|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "，|", "我|ㄨㄛˇ", "來|ㄌㄞˊ", "了|ㄌㄜ˙", "！|", "」|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "在|ㄗㄞˋ", "屋|ㄨ", "裡|ㄌㄧˇ", "說|ㄕㄨㄛ", "：|", "「|", "門|ㄇㄣˊ", "沒|ㄇㄟˊ", "鎖|ㄙㄨㄛˇ", "，|", "進|ㄐㄧㄣˋ", "來|ㄌㄞˊ", "吧|ㄅㄚ˙", "，|", "我|ㄨㄛˇ", "的|ㄉㄜ˙", "好|ㄏㄠˇ", "孩|ㄏㄞˊ", "子|ㄗ˙", "。|", "」|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-07.jpg",
+        audio: "assets/audio/red-riding-hood/page-07.mp3",
+        alt: "奶奶躲進衣櫃，大野狼戴上奶奶的睡帽和眼鏡",
+        tokens: ["大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "走|ㄗㄡˇ", "進|ㄐㄧㄣˋ", "去|ㄑㄩˋ", "，|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "嚇|ㄒㄧㄚˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "跳|ㄊㄧㄠˋ", "，|", "趕|ㄍㄢˇ", "快|ㄎㄨㄞˋ", "躲|ㄉㄨㄛˇ", "進|ㄐㄧㄣˋ", "衣|ㄧ", "櫃|ㄍㄨㄟˋ", "裡|ㄌㄧˇ", "。|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "穿|ㄔㄨㄢ", "上|ㄕㄤˋ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "的|ㄉㄜ˙", "睡|ㄕㄨㄟˋ", "衣|ㄧ", "，|", "戴|ㄉㄞˋ", "上|ㄕㄤˋ", "帽|ㄇㄠˋ", "子|ㄗ˙", "，|", "躺|ㄊㄤˇ", "在|ㄗㄞˋ", "床|ㄔㄨㄤˊ", "上|ㄕㄤˋ", "，|", "把|ㄅㄚˇ", "被|ㄅㄟˋ", "子|ㄗ˙", "蓋|ㄍㄞˋ", "得|ㄉㄜ˙", "緊|ㄐㄧㄣˇ", "緊|ㄐㄧㄣˇ", "的|ㄉㄜ˙", "，|", "等|ㄉㄥˇ", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "來|ㄌㄞˊ", "。|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-08.jpg",
+        audio: "assets/audio/red-riding-hood/page-08.mp3",
+        alt: "小紅帽抱著一大束花，敲奶奶家的門",
+        tokens: ["小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "摘|ㄓㄞ", "了|ㄌㄜ˙", "一|ㄧˊ", "大|ㄉㄚˋ", "束|ㄕㄨˋ", "花|ㄏㄨㄚ", "，|", "開|ㄎㄞ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "心|ㄒㄧㄣ", "走|ㄗㄡˇ", "到|ㄉㄠˋ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "家|ㄐㄧㄚ", "。|", "她|ㄊㄚ", "敲|ㄑㄧㄠ", "敲|ㄑㄧㄠ", "門|ㄇㄣˊ", "，|", "聽|ㄊㄧㄥ", "見|ㄐㄧㄢˋ", "一|ㄧˊ", "個|ㄍㄜˋ", "怪|ㄍㄨㄞˋ", "怪|ㄍㄨㄞˋ", "的|ㄉㄜ˙", "聲|ㄕㄥ", "音|ㄧㄣ", "說|ㄕㄨㄛ", "：|", "「|", "進|ㄐㄧㄣˋ", "來|ㄌㄞˊ", "吧|ㄅㄚ˙", "，|", "門|ㄇㄣˊ", "沒|ㄇㄟˊ", "鎖|ㄙㄨㄛˇ", "，|", "我|ㄨㄛˇ", "等|ㄉㄥˇ", "你|ㄋㄧˇ", "好|ㄏㄠˇ", "久|ㄐㄧㄡˇ", "了|ㄌㄜ˙", "。|", "」|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-09.jpg",
+        audio: "assets/audio/red-riding-hood/page-09.mp3",
+        alt: "小紅帽站在床邊，看著戴睡帽的大野狼，覺得耳朵好大",
+        tokens: ["小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "走|ㄗㄡˇ", "進|ㄐㄧㄣˋ", "房|ㄈㄤˊ", "間|ㄐㄧㄢ", "，|", "看|ㄎㄢˋ", "著|ㄓㄜ˙", "床|ㄔㄨㄤˊ", "上|ㄕㄤˋ", "的|ㄉㄜ˙", "「|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "」|", "說|ㄕㄨㄛ", "：|", "「|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "，|", "你|ㄋㄧˇ", "的|ㄉㄜ˙", "耳|ㄦˇ", "朵|ㄉㄨㄛˇ", "怎|ㄗㄣˇ", "麼|ㄇㄜ˙", "這|ㄓㄜˋ", "麼|ㄇㄜ˙", "大|ㄉㄚˋ", "呀|ㄧㄚ˙", "？|", "」|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "說|ㄕㄨㄛ", "：|", "「|", "這|ㄓㄜˋ", "樣|ㄧㄤˋ", "才|ㄘㄞˊ", "聽|ㄊㄧㄥ", "得|ㄉㄜ˙", "清|ㄑㄧㄥ", "楚|ㄔㄨˇ", "你|ㄋㄧˇ", "的|ㄉㄜ˙", "聲|ㄕㄥ", "音|ㄧㄣ", "呀|ㄧㄚ˙", "，|", "我|ㄨㄛˇ", "的|ㄉㄜ˙", "好|ㄏㄠˇ", "孩|ㄏㄞˊ", "子|ㄗ˙", "。|", "」|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-10.jpg",
+        audio: "assets/audio/red-riding-hood/page-10.mp3",
+        alt: "小紅帽退了一步，覺得床上的奶奶怪怪的",
+        tokens: ["小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "又|ㄧㄡˋ", "問|ㄨㄣˋ", "：|", "「|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "，|", "你|ㄋㄧˇ", "的|ㄉㄜ˙", "眼|ㄧㄢˇ", "睛|ㄐㄧㄥ", "怎|ㄗㄣˇ", "麼|ㄇㄜ˙", "這|ㄓㄜˋ", "麼|ㄇㄜ˙", "大|ㄉㄚˋ", "呀|ㄧㄚ˙", "？|", "」|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "說|ㄕㄨㄛ", "：|", "「|", "這|ㄓㄜˋ", "樣|ㄧㄤˋ", "才|ㄘㄞˊ", "看|ㄎㄢˋ", "得|ㄉㄜ˙", "清|ㄑㄧㄥ", "楚|ㄔㄨˇ", "你|ㄋㄧˇ", "呀|ㄧㄚ˙", "。|", "」|", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "覺|ㄐㄩㄝˊ", "得|ㄉㄜ˙", "怪|ㄍㄨㄞˋ", "怪|ㄍㄨㄞˋ", "的|ㄉㄜ˙", "，|", "往|ㄨㄤˇ", "後|ㄏㄡˋ", "退|ㄊㄨㄟˋ", "了|ㄌㄜ˙", "一|ㄧˊ", "步|ㄅㄨˋ", "，|", "手|ㄕㄡˇ", "緊|ㄐㄧㄣˇ", "緊|ㄐㄧㄣˇ", "抓|ㄓㄨㄚ", "著|ㄓㄜ˙", "籃|ㄌㄢˊ", "子|ㄗ˙", "。|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-11.jpg",
+        audio: "assets/audio/red-riding-hood/page-11.mp3",
+        alt: "大野狼坐起來舉起手，小紅帽嚇得大叫",
+        tokens: ["小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "問|ㄨㄣˋ", "：|", "「|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "，|", "你|ㄋㄧˇ", "的|ㄉㄜ˙", "嘴|ㄗㄨㄟˇ", "巴|ㄅㄚ˙", "怎|ㄗㄣˇ", "麼|ㄇㄜ˙", "這|ㄓㄜˋ", "麼|ㄇㄜ˙", "大|ㄉㄚˋ", "呀|ㄧㄚ˙", "？|", "」|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "跳|ㄊㄧㄠˋ", "起|ㄑㄧˇ", "來|ㄌㄞˊ", "說|ㄕㄨㄛ", "：|", "「|", "因|ㄧㄣ", "為|ㄨㄟˋ", "我|ㄨㄛˇ", "是|ㄕˋ", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "！|", "」|", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "嚇|ㄒㄧㄚˋ", "得|ㄉㄜ˙", "大|ㄉㄚˋ", "叫|ㄐㄧㄠˋ", "：|", "「|", "救|ㄐㄧㄡˋ", "命|ㄇㄧㄥˋ", "呀|ㄧㄚ˙", "！|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "你|ㄋㄧˇ", "在|ㄗㄞˋ", "哪|ㄋㄚˇ", "裡|ㄌㄧˇ", "？|", "」|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-12.jpg",
+        audio: "assets/audio/red-riding-hood/page-12.mp3",
+        alt: "獵人叔叔提著燈走進來，大野狼躲在桌子底下",
+        tokens: ["路|ㄌㄨˋ", "過|ㄍㄨㄛˋ", "的|ㄉㄜ˙", "獵|ㄌㄧㄝˋ", "人|ㄖㄣˊ", "叔|ㄕㄨˊ", "叔|ㄕㄨˊ", "聽|ㄊㄧㄥ", "見|ㄐㄧㄢˋ", "叫|ㄐㄧㄠˋ", "聲|ㄕㄥ", "，|", "跑|ㄆㄠˇ", "進|ㄐㄧㄣˋ", "來|ㄌㄞˊ", "大|ㄉㄚˋ", "聲|ㄕㄥ", "說|ㄕㄨㄛ", "：|", "「|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "，|", "不|ㄅㄨˋ", "可|ㄎㄜˇ", "以|ㄧˇ", "欺|ㄑㄧ", "負|ㄈㄨˋ", "小|ㄒㄧㄠˇ", "朋|ㄆㄥˊ", "友|ㄧㄡˇ", "！|", "」|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "嚇|ㄒㄧㄚˋ", "得|ㄉㄜ˙", "躲|ㄉㄨㄛˇ", "到|ㄉㄠˋ", "桌|ㄓㄨㄛ", "子|ㄗ˙", "底|ㄉㄧˇ", "下|ㄒㄧㄚˋ", "，|", "耳|ㄦˇ", "朵|ㄉㄨㄛˇ", "垂|ㄔㄨㄟˊ", "了|ㄌㄜ˙", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "，|", "一|ㄧˊ", "句|ㄐㄩˋ", "話|ㄏㄨㄚˋ", "也|ㄧㄝˇ", "不|ㄅㄨˋ", "敢|ㄍㄢˇ", "說|ㄕㄨㄛ", "。|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-13.jpg",
+        audio: "assets/audio/red-riding-hood/page-13.mp3",
+        alt: "奶奶從衣櫃出來抱著小紅帽，大野狼低下頭道歉",
+        tokens: ["奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "從|ㄘㄨㄥˊ", "衣|ㄧ", "櫃|ㄍㄨㄟˋ", "裡|ㄌㄧˇ", "走|ㄗㄡˇ", "出|ㄔㄨ", "來|ㄌㄞˊ", "，|", "抱|ㄅㄠˋ", "著|ㄓㄜ˙", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "說|ㄕㄨㄛ", "：|", "「|", "別|ㄅㄧㄝˊ", "怕|ㄆㄚˋ", "，|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "在|ㄗㄞˋ", "這|ㄓㄜˋ", "裡|ㄌㄧˇ", "。|", "」|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "低|ㄉㄧ", "下|ㄒㄧㄚˋ", "頭|ㄊㄡˊ", "，|", "小|ㄒㄧㄠˇ", "小|ㄒㄧㄠˇ", "聲|ㄕㄥ", "地|ㄉㄜ˙", "說|ㄕㄨㄛ", "：|", "「|", "對|ㄉㄨㄟˋ", "不|ㄅㄨˋ", "起|ㄑㄧˇ", "，|", "我|ㄨㄛˇ", "不|ㄅㄨˋ", "該|ㄍㄞ", "騙|ㄆㄧㄢˋ", "你|ㄋㄧˇ", "們|ㄇㄣ˙", "，|", "我|ㄨㄛˇ", "知|ㄓ", "道|ㄉㄠˋ", "錯|ㄘㄨㄛˋ", "了|ㄌㄜ˙", "。|", "」|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-14.jpg",
+        audio: "assets/audio/red-riding-hood/page-14.mp3",
+        alt: "大野狼走回森林深處，大家在門口看著他離開",
+        tokens: ["獵|ㄌㄧㄝˋ", "人|ㄖㄣˊ", "叔|ㄕㄨˊ", "叔|ㄕㄨˊ", "說|ㄕㄨㄛ", "：|", "「|", "以|ㄧˇ", "後|ㄏㄡˋ", "不|ㄅㄨˋ", "可|ㄎㄜˇ", "以|ㄧˇ", "再|ㄗㄞˋ", "做|ㄗㄨㄛˋ", "壞|ㄏㄨㄞˋ", "事|ㄕˋ", "了|ㄌㄜ˙", "。|", "」|", "大|ㄉㄚˋ", "野|ㄧㄝˇ", "狼|ㄌㄤˊ", "點|ㄉㄧㄢˇ", "點|ㄉㄧㄢ˙", "頭|ㄊㄡˊ", "，|", "跑|ㄆㄠˇ", "回|ㄏㄨㄟˊ", "森|ㄙㄣ", "林|ㄌㄧㄣˊ", "深|ㄕㄣ", "處|ㄔㄨˋ", "，|", "再|ㄗㄞˋ", "也|ㄧㄝˇ", "不|ㄅㄨˋ", "敢|ㄍㄢˇ", "欺|ㄑㄧ", "負|ㄈㄨˋ", "人|ㄖㄣˊ", "了|ㄌㄜ˙", "。|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "都|ㄉㄡ", "鬆|ㄙㄨㄥ", "了|ㄌㄜ˙", "一|ㄧˋ", "口|ㄎㄡˇ", "氣|ㄑㄧˋ", "，|", "森|ㄙㄣ", "林|ㄌㄧㄣˊ", "又|ㄧㄡˋ", "恢|ㄏㄨㄟ", "復|ㄈㄨˋ", "了|ㄌㄜ˙", "平|ㄆㄧㄥˊ", "靜|ㄐㄧㄥˋ", "。|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-15.jpg",
+        audio: "assets/audio/red-riding-hood/page-15.mp3",
+        alt: "小紅帽、奶奶和獵人叔叔一起吃蛋糕喝果汁",
+        tokens: ["小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "把|ㄅㄚˇ", "蛋|ㄉㄢˋ", "糕|ㄍㄠ", "和|ㄏㄢˋ", "花|ㄏㄨㄚ", "送|ㄙㄨㄥˋ", "給|ㄍㄟˇ", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "，|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "笑|ㄒㄧㄠˋ", "得|ㄉㄜ˙", "好|ㄏㄠˇ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "。|", "她|ㄊㄚ", "們|ㄇㄣ˙", "一|ㄧˋ", "起|ㄑㄧˇ", "喝|ㄏㄜ", "果|ㄍㄨㄛˇ", "汁|ㄓ", "、|", "吃|ㄔ", "蛋|ㄉㄢˋ", "糕|ㄍㄠ", "，|", "獵|ㄌㄧㄝˋ", "人|ㄖㄣˊ", "叔|ㄕㄨˊ", "叔|ㄕㄨˊ", "也|ㄧㄝˇ", "留|ㄌㄧㄡˊ", "下|ㄒㄧㄚˋ", "來|ㄌㄞˊ", "，|", "大|ㄉㄚˋ", "家|ㄐㄧㄚ", "一|ㄧˋ", "起|ㄑㄧˇ", "說|ㄕㄨㄛ", "說|ㄕㄨㄛ", "笑|ㄒㄧㄠˋ", "笑|ㄒㄧㄠˋ", "，|", "奶|ㄋㄞˇ", "奶|ㄋㄞ˙", "的|ㄉㄜ˙", "病|ㄅㄧㄥˋ", "也|ㄧㄝˇ", "好|ㄏㄠˇ", "多|ㄉㄨㄛ", "了|ㄌㄜ˙", "。|"],
+      },
+      {
+        image: "assets/red-riding-hood/page-16.jpg",
+        audio: "assets/audio/red-riding-hood/page-16.mp3",
+        alt: "小紅帽提著籃子，在夕陽下開開心心走回家",
+        tokens: ["回|ㄏㄨㄟˊ", "家|ㄐㄧㄚ", "的|ㄉㄜ˙", "路|ㄌㄨˋ", "上|ㄕㄤˋ", "，|", "小|ㄒㄧㄠˇ", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "想|ㄒㄧㄤˇ", "：|", "以|ㄧˇ", "後|ㄏㄡˋ", "我|ㄨㄛˇ", "要|ㄧㄠˋ", "聽|ㄊㄧㄥ", "媽|ㄇㄚ", "媽|ㄇㄚ˙", "的|ㄉㄜ˙", "話|ㄏㄨㄚˋ", "，|", "走|ㄗㄡˇ", "大|ㄉㄚˋ", "路|ㄌㄨˋ", "，|", "不|ㄅㄨˋ", "跟|ㄍㄣ", "陌|ㄇㄛˋ", "生|ㄕㄥ", "人|ㄖㄣˊ", "說|ㄕㄨㄛ", "太|ㄊㄞˋ", "多|ㄉㄨㄛ", "話|ㄏㄨㄚˋ", "。|", "她|ㄊㄚ", "戴|ㄉㄞˋ", "著|ㄓㄜ˙", "紅|ㄏㄨㄥˊ", "帽|ㄇㄠˋ", "子|ㄗ˙", "，|", "揮|ㄏㄨㄟ", "揮|ㄏㄨㄟ", "手|ㄕㄡˇ", "，|", "開|ㄎㄞ", "開|ㄎㄞ", "心|ㄒㄧㄣ", "心|ㄒㄧㄣ", "地|ㄉㄜ˙", "回|ㄏㄨㄟˊ", "家|ㄐㄧㄚ", "了|ㄌㄜ˙", "。|"],
+      },
+    ],
+    quiz: [
+      {
+        question: "小紅帽要送什麼給奶奶？",
+        options: ["蛋糕和果汁", "玩具", "書"],
+        answer: 0,
+        praise: "對了，是蛋糕和果汁。",
+      },
+      {
+        question: "媽媽提醒小紅帽什麼？",
+        options: ["跑快一點", "走大路不要去森林深處", "多摘花"],
+        answer: 1,
+        praise: "沒錯，要走大路。",
+      },
+      {
+        question: "大野狼叫小紅帽去做什麼？",
+        options: ["回家", "摘花", "游泳"],
+        answer: 1,
+        praise: "答對了，他叫她去摘花。",
+      },
+      {
+        question: "奶奶躲在哪裡？",
+        options: ["床底下", "衣櫃裡", "門後面"],
+        answer: 1,
+        praise: "對了，奶奶躲在衣櫃裡。",
+      },
+      {
+        question: "最後大野狼怎麼樣了？",
+        options: ["道歉後走回森林", "住進奶奶家", "變成小狗"],
+        answer: 0,
+        praise: "好棒！他道歉離開了。",
+      },
+    ],
+  },
+];
+
+      /* Reading progress lives only in this visitor's own browser
+         (localStorage). Nothing is uploaded and no account is needed. */
+      var STORAGE_KEY = "story-bookhouse-progress-v1";
+      function loadProgress() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (e) { return {}; }
+      }
+      function saveProgress(map) {
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+      }
+
+      var app = document.getElementById("app");
+      var player = document.getElementById("player");
+      var progressMap = loadProgress();
+      var view = "shelf";
+      var story = STORIES[0];
+      var page = 0; /* 0 = cover, 1..16 = story pages */
+      var zhuyin = true;
+      var autoPlay = false;
+      var playing = false;
+      var quiz = null;
+      var touchX = null;
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function total() { return story.pages.length; }
+      function progressOf(book) { return progressMap[book.id] || null; }
+      function persist(fields) {
+        var prev = progressOf(story) || {};
+        progressMap[story.id] = {
+          currentPage: fields.currentPage != null ? fields.currentPage : (prev.currentPage || 0),
+          finished: fields.finished != null ? fields.finished : !!prev.finished,
+          quizCorrect: fields.quizCorrect !== undefined ? fields.quizCorrect : (prev.quizCorrect != null ? prev.quizCorrect : null),
+          quizTotal: fields.quizTotal !== undefined ? fields.quizTotal : (prev.quizTotal != null ? prev.quizTotal : null),
+          zhuyinOn: fields.zhuyinOn != null ? fields.zhuyinOn : (prev.zhuyinOn != null ? prev.zhuyinOn : zhuyin)
+        };
+        saveProgress(progressMap);
+      }
+
+      var chevronLeft = function (size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>';
+      };
+      var chevronRight = function (size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 5.5 6 6.5-6 6.5"/></svg>';
+      };
+      var playIcon = '<svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.88l10.5-6.86a1.04 1.04 0 0 0 0-1.76L9.56 4.26A1.04 1.04 0 0 0 8 5.14Z"/></svg>';
+      var pauseIcon = '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.6"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.6"/></svg>';
+      function starIcon(filled, size) {
+        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.95-4.7 4.58 1.1 6.47L12 17.45l-5.8 3.05 1.1-6.47L2.6 9.45l6.5-.95L12 2.6Z" fill="' + (filled ? "#ffc53d" : "#f0e2cf") + '" stroke="' + (filled ? "#e8a71c" : "#e3d2b8") + '" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+      }
+
+      function zhuyinHtml(tokens) {
+        var out = "";
+        for (var i = 0; i < tokens.length; i++) {
+          var parts = tokens[i].split("|");
+          var word = parts[0] || "";
+          var zy = parts[1] || "";
+          var syllables = zy ? zy.split(" ") : [];
+          if (!zhuyin || syllables.length === 0) { out += esc(word); continue; }
+          var chars = Array.from(word);
+          for (var c = 0; c < chars.length; c++) {
+            out += "<ruby>" + esc(chars[c]) + "<rt>" + esc(syllables[c] || "") + "</rt></ruby>";
+          }
+        }
+        return out;
+      }
+
+      /* ---------- audio ---------- */
+      function currentAudio() {
+        return page === 0 ? story.coverAudio : story.pages[page - 1].audio;
+      }
+      function stopAudio() { player.pause(); playing = false; }
+      function playAudio() {
+        var p = player.play();
+        if (p && p.then) p.then(function () { playing = true; syncPlayButton(); }, function () { playing = false; syncPlayButton(); });
+      }
+      function syncPlayButton() {
+        var btn = document.getElementById("btn-play");
+        if (btn) {
+          btn.innerHTML = playing ? pauseIcon : playIcon;
+          btn.setAttribute("aria-label", playing ? "暫停朗讀" : "朗讀這一頁");
+        }
+      }
+      player.addEventListener("pause", function () { playing = false; syncPlayButton(); });
+      player.addEventListener("playing", function () { playing = true; syncPlayButton(); });
+      player.addEventListener("ended", function () {
+        playing = false; syncPlayButton();
+        if (!autoPlay) return;
+        if (page < total()) goToPage(page + 1, true);
+        else openQuiz();
+      });
+
+      /* ---------- navigation ---------- */
+      function openReader(book, startPage) {
+        stopAudio();
+        autoPlay = false;
+        story = book;
+        var prog = progressOf(book);
+        if (prog && prog.zhuyinOn != null) zhuyin = prog.zhuyinOn;
+        page = startPage;
+        view = "reader";
+        persist({ currentPage: startPage });
+        render();
+      }
+      function goToPage(next, fromAuto) {
+        var clamped = Math.max(0, Math.min(total(), next));
+        if (clamped === page) return;
+        if (!autoPlay) stopAudio();
+        page = clamped;
+        persist({ currentPage: clamped });
+        render();
+        if (autoPlay) setTimeout(playAudio, 350);
+      }
+      function openQuiz() {
+        stopAudio();
+        autoPlay = false;
+        view = "quiz";
+        persist({ currentPage: total() });
+        quiz = { idx: 0, wrongPicks: [], solved: false, firstTryCorrect: 0, done: false, recorded: false };
+        render();
+        window.scrollTo(0, 0);
+      }
+      function backToShelf() {
+        stopAudio();
+        autoPlay = false;
+        view = "shelf";
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- shelf ---------- */
+      function bookCardHtml(book) {
+        var prog = progressOf(book);
+        var savedPage = prog ? prog.currentPage : 0;
+        var finished = prog ? !!prog.finished : false;
+        var inProgress = !finished && savedPage > 0;
+        var pct = finished ? 100 : Math.round((savedPage / book.pages.length) * 100);
+        var startPage = finished ? 0 : savedPage;
+        var html = '<article class="book">';
+        html += '<button type="button" class="cover-btn" data-open="' + book.id + '" data-start="' + startPage + '" aria-label="打開《' + esc(book.title) + '》">';
+        html += '<span class="cover"><img src="' + book.cover + '" alt="' + esc(book.coverAlt) + '" loading="lazy" />';
+        html += '<span class="spine"></span>';
+        html += '<span class="cover-text"><span class="cover-title">' + esc(book.title) + '</span><span class="cover-sub">' + esc(book.subtitle) + "</span></span>";
+        if (finished) html += '<span class="badge-done">' + starIcon(true, 16) + "讀完了</span>";
+        html += "</span></button>";
+        html += '<div class="card"><p class="meta">共 ' + book.pages.length + " 頁 ・ 版本 " + BOOK_VERSION + "</p>";
+        if (inProgress || finished) {
+          html += '<div class="progress-track" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="《' + esc(book.title) + '》閱讀進度"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+          var text = finished
+            ? (prog.quizCorrect != null ? "小問題答對 " + prog.quizCorrect + " / " + prog.quizTotal + " 題，好棒！" : "已經讀完囉！")
+            : "讀到第 " + savedPage + " 頁了";
+          html += '<p class="progress-text">' + esc(text) + "</p>";
+        }
+        var label = finished ? "再讀一次" : inProgress ? "繼續閱讀（第 " + savedPage + " 頁）" : "開始閱讀";
+        var aria = finished ? "再讀一次《" + book.title + "》" : inProgress ? "繼續閱讀《" + book.title + "》第 " + savedPage + " 頁" : "開始閱讀《" + book.title + "》";
+        html += '<button type="button" class="btn-primary" data-open="' + book.id + '" data-start="' + startPage + '" aria-label="' + esc(aria) + '">' + esc(label) + "</button>";
+        if (inProgress) {
+          html += '<button type="button" class="btn-soft" data-open="' + book.id + '" data-start="0" aria-label="從頭開始讀《' + esc(book.title) + '》">從頭開始</button>';
+        }
+        html += "</div></article>";
+        return html;
+      }
+
+      function renderShelf() {
+        var html = '<main class="shelf"><header><h1>故事小書房</h1>';
+        html += '<p class="subtitle">今天想讀哪個故事？點一本書，聽故事、學注音</p></header>';
+        html += '<div class="grid">';
+        for (var i = 0; i < STORIES.length; i++) html += bookCardHtml(STORIES[i]);
+        html += '<div class="book slot"><div class="slot-cover" aria-label="新故事，敬請期待">';
+        html += '<svg width="54" height="54" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#4a7ba6" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/><circle cx="12" cy="12" r="3.2" fill="#4a7ba6" opacity="0.4"/></svg>';
+        html += '<p class="slot-title">新故事</p><p class="slot-sub">敬請期待</p></div>';
+        html += '<div class="slot-card"><p>下一本書，準備中</p></div></div>';
+        html += "</div>";
+        html += '<div class="plank"></div>';
+        html += '<p class="shelf-note">讀到哪裡會記在這台裝置上，下次打開接著讀</p>';
+        html += "</main>";
+        app.innerHTML = html;
+        var buttons = app.querySelectorAll("[data-open]");
+        for (var b = 0; b < buttons.length; b++) {
+          buttons[b].addEventListener("click", function () {
+            var id = this.getAttribute("data-open");
+            var start = parseInt(this.getAttribute("data-start"), 10) || 0;
+            for (var s = 0; s < STORIES.length; s++) {
+              if (STORIES[s].id === id) { openReader(STORIES[s], start); break; }
+            }
+          });
+        }
+      }
+
+      /* ---------- reader ---------- */
+      function renderReader() {
+        var t = total();
+        var pageData = page === 0 ? null : story.pages[page - 1];
+        var titleSize = story.title.length > 5 ? "0.875rem" : "1rem";
+        var html = '<div class="reader" id="reader">';
+        html += '<div class="topbar">';
+        html += '<button type="button" class="pill" id="btn-shelf" aria-label="回書架">' + chevronLeft(22) + "書架</button>";
+        html += '<p class="reader-title" style="font-size:' + titleSize + '">' + esc(story.title);
+        html += '<span class="page-label">' + (page === 0 ? "封面" : "第 " + page + " / " + t + " 頁") + "</span></p>";
+        html += '<button type="button" class="pill zhuyin ' + (zhuyin ? "on" : "off") + '" id="btn-zhuyin" aria-pressed="' + zhuyin + '" aria-label="' + (zhuyin ? "關閉注音" : "打開注音") + '">注音' + (zhuyin ? "開" : "關") + "</button>";
+        html += "</div>";
+
+        html += '<div class="page-area page-in">';
+        html += '<img src="' + (page === 0 ? story.cover : pageData.image) + '" alt="' + esc(page === 0 ? story.coverAlt : pageData.alt) + '"' + (page === 0 ? ' style="object-position:center 62%"' : "") + " />";
+        html += '<section class="text-card">';
+        if (page === 0) {
+          var coverTitleSize = story.title.length > 5 ? "40px" : "60px";
+          html += '<div class="cover-page"><h1 style="font-size:' + coverTitleSize + '">';
+          var chars = Array.from(story.title);
+          for (var i = 0; i < chars.length; i++) {
+            html += "<ruby>" + esc(chars[i]) + (zhuyin ? "<rt>" + esc(story.titleZhuyin[i] || "") + "</rt>" : "") + "</ruby>";
+          }
+          html += '</h1><p class="sub">' + esc(story.subtitle) + "</p>";
+          html += '<p class="hint">點下面的「下一頁」，開始聽故事囉！</p></div>';
+        } else {
+          html += '<p class="story-text">' + zhuyinHtml(pageData.tokens) + "</p>";
+        }
+        html += "</section></div>";
+
+        html += '<div class="dots" aria-label="頁碼">';
+        for (var d = 0; d <= t; d++) {
+          var cls = d === page ? "current" : d < page ? "read" : "unread";
+          html += '<button type="button" data-goto="' + d + '" aria-label="' + (d === 0 ? "封面" : "第 " + d + " 頁") + '"' + (d === page ? ' aria-current="page"' : "") + '><span class="dot ' + cls + '"></span></button>';
+        }
+        html += "</div>";
+
+        html += '<div class="controls"><div class="controls-inner">';
+        html += '<button type="button" class="btn-nav btn-prev" id="btn-prev" aria-label="上一頁"' + (page === 0 ? " disabled" : "") + ">" + chevronLeft(26) + "上一頁</button>";
+        html += '<div class="controls-mid">';
+        html += '<button type="button" class="btn-play" id="btn-play" aria-label="' + (playing ? "暫停朗讀" : "朗讀這一頁") + '">' + (playing ? pauseIcon : playIcon) + "</button>";
+        html += '<button type="button" class="btn-auto' + (autoPlay ? " on" : "") + '" id="btn-auto" aria-pressed="' + autoPlay + '" aria-label="' + (autoPlay ? "關閉自動播放" : "自動播放整本故事") + '">自動播放' + (autoPlay ? "中" : "") + "</button>";
+        html += "</div>";
+        if (page < t) {
+          html += '<button type="button" class="btn-nav btn-next" id="btn-next" aria-label="下一頁">下一頁' + chevronRight(26) + "</button>";
+        } else {
+          html += '<button type="button" class="btn-nav btn-quiz" id="btn-next" aria-label="去回答小問題">小問題' + chevronRight(26) + "</button>";
+        }
+        html += "</div></div></div>";
+        app.innerHTML = html;
+
+        if (player.getAttribute("src") !== currentAudio()) {
+          player.src = currentAudio();
+          player.load();
+        }
+
+        document.getElementById("btn-shelf").addEventListener("click", backToShelf);
+        document.getElementById("btn-zhuyin").addEventListener("click", function () {
+          zhuyin = !zhuyin;
+          persist({ currentPage: page, zhuyinOn: zhuyin });
+          render();
+        });
+        document.getElementById("btn-prev").addEventListener("click", function () { goToPage(page - 1); });
+        document.getElementById("btn-next").addEventListener("click", function () {
+          if (page < total()) goToPage(page + 1);
+          else openQuiz();
+        });
+        document.getElementById("btn-play").addEventListener("click", function () {
+          if (playing) { stopAudio(); syncPlayButton(); }
+          else playAudio();
+        });
+        document.getElementById("btn-auto").addEventListener("click", function () {
+          autoPlay = !autoPlay;
+          if (autoPlay) playAudio();
+          else stopAudio();
+          render();
+        });
+        var dots = app.querySelectorAll("[data-goto]");
+        for (var i2 = 0; i2 < dots.length; i2++) {
+          dots[i2].addEventListener("click", function () {
+            goToPage(parseInt(this.getAttribute("data-goto"), 10) || 0);
+          });
+        }
+        var reader = document.getElementById("reader");
+        reader.addEventListener("touchstart", function (e) {
+          touchX = e.touches[0] ? e.touches[0].clientX : null;
+        }, { passive: true });
+        reader.addEventListener("touchend", function (e) {
+          var start = touchX;
+          var end = e.changedTouches[0] ? e.changedTouches[0].clientX : null;
+          touchX = null;
+          if (start == null || end == null) return;
+          if (start - end > 56) { if (page < total()) goToPage(page + 1); else openQuiz(); }
+          else if (end - start > 56) goToPage(page - 1);
+        }, { passive: true });
+      }
+
+      /* ---------- quiz ---------- */
+      function renderQuiz() {
+        var totalQ = story.quiz.length;
+        if (quiz.done) {
+          var correct = quiz.firstTryCorrect;
+          var message = correct === totalQ ? "全部答對，你是故事小達人！"
+            : correct >= totalQ - 1 ? "好厲害，幾乎全對！"
+            : "讀完故事又答完問題，你好棒！";
+          var html = '<main class="quiz quiz-done">';
+          html += '<img src="' + story.cover + '" alt="' + esc(story.coverAlt) + '" />';
+          html += "<h1>故事讀完了！</h1>";
+          html += '<div class="stars" aria-label="得到 ' + correct + ' 顆星星">';
+          for (var i = 0; i < totalQ; i++) {
+            html += '<span class="star-pop" style="animation-delay:' + (i * 0.12) + 's">' + starIcon(i < correct, 44) + "</span>";
+          }
+          html += "</div>";
+          html += '<p class="message">' + esc(message) + "</p>";
+          html += '<p class="score">小問題一次答對 ' + correct + " / " + totalQ + " 題</p>";
+          html += '<div class="actions">';
+          html += '<button type="button" class="btn-primary" id="btn-again">再讀一次' + esc(story.title) + "</button>";
+          html += '<button type="button" class="btn-shelf" id="btn-shelf2">回到書架</button>';
+          html += "</div></main>";
+          app.innerHTML = html;
+          document.getElementById("btn-again").addEventListener("click", function () { openReader(story, 0); });
+          document.getElementById("btn-shelf2").addEventListener("click", backToShelf);
+          return;
+        }
+        var question = story.quiz[quiz.idx];
+        var html2 = '<main class="quiz">';
+        html2 += '<div class="quiz-top">';
+        html2 += '<button type="button" class="pill" id="btn-shelf" aria-label="回書架">' + chevronLeft(22) + "書架</button>";
+        html2 += '<p class="quiz-count">小問題 ' + (quiz.idx + 1) + " / " + totalQ + "</p></div>";
+        html2 += '<div class="quiz-bars" aria-hidden="true">';
+        for (var b = 0; b < totalQ; b++) html2 += '<span class="' + (b <= quiz.idx ? "filled" : "") + '"></span>';
+        html2 += "</div>";
+        html2 += '<section class="quiz-card"><h1>' + esc(question.question) + "</h1>";
+        html2 += '<div class="options">';
+        for (var o = 0; o < question.options.length; o++) {
+          var isWrong = quiz.wrongPicks.indexOf(o) !== -1;
+          var isAnswer = quiz.solved && o === question.answer;
+          var cls = isAnswer ? "option correct" : isWrong ? "option wrong wiggle" : "option";
+          html2 += '<button type="button" class="' + cls + '" data-option="' + o + '" aria-label="選項：' + esc(question.options[o]) + '"' + (quiz.solved || isWrong ? " disabled" : "") + ">" + esc(question.options[o]) + (isAnswer ? '<span class="tag">答對了！</span>' : "") + "</button>";
+        }
+        html2 += "</div>";
+        html2 += '<div class="feedback">';
+        if (quiz.solved) html2 += '<p role="status" class="good">' + esc(question.praise) + "</p>";
+        else if (quiz.wrongPicks.length > 0) html2 += '<p role="status" class="retry">再想想看，你可以的！</p>';
+        html2 += "</div>";
+        if (quiz.solved) {
+          html2 += '<button type="button" class="btn-primary" id="btn-next-q">' + (quiz.idx + 1 < totalQ ? "下一題" : "看我的星星") + "</button>";
+        }
+        html2 += "</section></main>";
+        app.innerHTML = html2;
+        document.getElementById("btn-shelf").addEventListener("click", backToShelf);
+        var options = app.querySelectorAll("[data-option]");
+        for (var k = 0; k < options.length; k++) {
+          options[k].addEventListener("click", function () {
+            var pick = parseInt(this.getAttribute("data-option"), 10);
+            if (quiz.solved || quiz.wrongPicks.indexOf(pick) !== -1) return;
+            if (pick === question.answer) {
+              if (quiz.wrongPicks.length === 0) quiz.firstTryCorrect++;
+              quiz.solved = true;
+            } else {
+              quiz.wrongPicks.push(pick);
+            }
+            render();
+          });
+        }
+        var nextBtn = document.getElementById("btn-next-q");
+        if (nextBtn) nextBtn.addEventListener("click", function () {
+          if (quiz.idx + 1 < totalQ) {
+            quiz.idx++;
+            quiz.wrongPicks = [];
+            quiz.solved = false;
+          } else {
+            quiz.done = true;
+            if (!quiz.recorded) {
+              quiz.recorded = true;
+              persist({ currentPage: total(), finished: true, quizCorrect: quiz.firstTryCorrect, quizTotal: totalQ, zhuyinOn: zhuyin });
+            }
+          }
+          render();
+          window.scrollTo(0, 0);
+        });
+      }
+
+      function render() {
+        if (view === "shelf") renderShelf();
+        else if (view === "reader") renderReader();
+        else renderQuiz();
+      }
+      render();
+    </script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("sw.js").then(function (reg) {
+            reg.addEventListener("updatefound", function () {
+              var nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener("statechange", function () {
+                if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                  var bar = document.createElement("div");
+                  bar.textContent = "有新版本，點我更新";
+                  bar.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9999;background:#4a3428;color:#fff6ea;padding:12px 20px;border-radius:999px;font-size:16px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25)";
+                  bar.onclick = function () { window.location.reload(); };
+                  document.body.appendChild(bar);
+                }
+              });
+            });
+          }).catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>
