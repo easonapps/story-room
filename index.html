@@ -195,7 +195,7 @@
     <audio id="player" preload="auto"></audio>
     <script>
       "use strict";
-      var BOOK_VERSION = "v2.1";
+      var BOOK_VERSION = "v2.1.1";
       var CATEGORIES = [
         { id: "all", label: "全部" },
         { id: "fairy", label: "童話故事" },
@@ -2632,9 +2632,9 @@
         var inProgress = !finished && savedPage > 0;
         var pct = finished ? 100 : Math.round((savedPage / book.pages.length) * 100);
         var startPage = finished ? 0 : savedPage;
-        var html = '<article class="book">';
+        var html = '<article class="book" data-book-category="' + book.category + '">';
         html += '<button type="button" class="cover-btn" data-open="' + book.id + '" data-start="' + startPage + '" aria-label="打開《' + esc(book.title) + '》">';
-        html += '<span class="cover"><img data-asset="' + book.cover + '" alt="' + esc(book.coverAlt) + '" loading="lazy" />';
+        html += '<span class="cover"><img data-asset="' + book.cover + '" alt="' + esc(book.coverAlt) + '" loading="eager" fetchpriority="high" />';
         html += '<span class="spine"></span>';
         html += '<span class="cover-text"><span class="cover-title">' + esc(book.title) + '</span><span class="cover-sub">' + esc(book.subtitle) + "</span></span>";
         if (finished) html += '<span class="badge-done">' + starIcon(true, 16) + "讀完了</span>";
@@ -2673,10 +2673,10 @@
         html += "</nav>";
         html += '<div class="grid">';
         for (var i = 0; i < STORIES.length; i++) {
-          if (shelfCategory === "all" || STORIES[i].category === shelfCategory) html += bookCardHtml(STORIES[i]);
+          html += bookCardHtml(STORIES[i]);
         }
-        if (shelfCategory === "all") {
-        html += '<div class="book slot"><div class="slot-cover" aria-label="新故事，敬請期待">';
+        {
+        html += '<div class="book slot" data-book-category="all"><div class="slot-cover" aria-label="新故事，敬請期待">';
         html += '<svg width="54" height="54" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" stroke="#4a7ba6" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/><circle cx="12" cy="12" r="3.2" fill="#4a7ba6" opacity="0.4"/></svg>';
         html += '<p class="slot-title">新故事</p><p class="slot-sub">敬請期待</p></div>';
         html += '<div class="slot-card"><p>下一本書，準備中</p></div></div>';
@@ -2686,13 +2686,28 @@
         html += '<p class="shelf-note">讀到哪裡會記在這台裝置上，下次打開接著讀 ・ 版本 ' + BOOK_VERSION + "</p>";
         html += "</main>";
         app.innerHTML = html;
+        function applyShelfCategory() {
+          var tabs2 = app.querySelectorAll("[data-category]");
+          for (var t2 = 0; t2 < tabs2.length; t2++) {
+            var on = tabs2[t2].getAttribute("data-category") === shelfCategory;
+            tabs2[t2].classList.toggle("active", on);
+            tabs2[t2].setAttribute("aria-pressed", on);
+          }
+          var cards = app.querySelectorAll("[data-book-category]");
+          for (var cd = 0; cd < cards.length; cd++) {
+            var show = shelfCategory === "all" || cards[cd].getAttribute("data-book-category") === shelfCategory;
+            cards[cd].style.display = show ? "" : "none";
+          }
+          hydrateImages();
+        }
         var tabs = app.querySelectorAll("[data-category]");
         for (var tb = 0; tb < tabs.length; tb++) {
           tabs[tb].addEventListener("click", function () {
             shelfCategory = this.getAttribute("data-category");
-            renderShelf();
+            applyShelfCategory();
           });
         }
+        applyShelfCategory();
         var buttons = app.querySelectorAll("[data-open]");
         for (var b = 0; b < buttons.length; b++) {
           buttons[b].addEventListener("click", function () {
