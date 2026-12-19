@@ -1,7 +1,7 @@
-const VERSION = "story-room-v1.3.2";
+const VERSION = "story-room-v1.4.0";
 const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon.svg",
   "assets/momotaro/cover.jpg.b64", "assets/pinocchio/cover.jpg.b64", "assets/christmas/cover.jpg.b64",
-  "assets/tortoise/cover.jpg.b64", "assets/pigs/cover.jpg.b64", "assets/red-riding-hood/cover.jpg.b64"];
+  "assets/tortoise/cover.jpg.b64", "assets/pigs/cover.jpg.b64", "assets/red-riding-hood/cover.jpg.b64", "assets/snowman/cover.jpg.b64"];
 
 const MIME = { jpg: "image/jpeg", png: "image/png", mp3: "audio/mpeg" };
 async function decodeAsset(url) {
