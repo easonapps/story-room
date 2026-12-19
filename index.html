@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
-    <link rel="icon" href="icons/icon-192.png" />
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#fff6ea" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -18,12 +18,12 @@
     <meta property="og:site_name" content="故事小書房" />
     <meta property="og:title" content="故事小書房" />
     <meta property="og:description" content="今天想讀哪個故事？點一本書，聽故事、學注音。" />
-    <meta property="og:image" content="assets/momotaro/cover.jpg" />
+    <meta property="og:image" content="https://sheng0328.github.io/story-room/icons/icon.svg" />
     <meta property="og:image:alt" content="桃太郎封面：桃太郎揮著手，身邊有大桃子、小狗、小猴子和雉雞" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="故事小書房" />
     <meta name="twitter:description" content="今天想讀哪個故事？點一本書，聽故事、學注音。" />
-    <meta name="twitter:image" content="assets/momotaro/cover.jpg" />
+    <meta name="twitter:image" content="https://sheng0328.github.io/story-room/icons/icon.svg" />
     <style>
       :root {
         color-scheme: light;
@@ -179,7 +179,7 @@
     subtitle: "從大桃子裡來的勇敢小男孩",
     cover: "assets/momotaro/cover.jpg",
     coverAlt: "桃太郎封面：桃太郎揮著手，身邊有大桃子、小狗、小猴子和雉雞",
-    "assets/audio/momotaro/cover.mp3": "assets/audio/momotaro/cover.mp3",
+    coverAudio: "assets/audio/momotaro/cover.mp3",
     pages: [
       {
         image: "assets/momotaro/page-01.jpg",
@@ -318,7 +318,7 @@
     subtitle: "說謊鼻子會變長的小木偶",
     cover: "assets/pinocchio/cover.jpg",
     coverAlt: "小木偶封面：小木偶揮著手，蓋佩托爺爺在玩具工作坊裡笑著",
-    "assets/audio/momotaro/cover.mp3": "assets/audio/pinocchio/cover.mp3",
+    coverAudio: "assets/audio/pinocchio/cover.mp3",
     pages: [
       {
         image: "assets/pinocchio/page-01.jpg",
@@ -457,7 +457,7 @@
     subtitle: "第一次跟聖誕老人送禮物的點點",
     cover: "assets/christmas/cover.jpg",
     coverAlt: "聖誕老人駕著雪橇，小麋鹿點點戴著紅圍巾和金鈴鐺，在星空下飛翔",
-    "assets/audio/momotaro/cover.mp3": "assets/audio/christmas/cover.mp3",
+    coverAudio: "assets/audio/christmas/cover.mp3",
     pages: [
       {
         image: "assets/christmas/page-01.jpg",
@@ -596,7 +596,7 @@
     subtitle: "慢慢一步一步不放棄",
     cover: "assets/tortoise/cover.jpg",
     coverAlt: "小烏龜慢慢和兔子跳跳在森林小路上比賽，動物朋友們在旁邊加油",
-    "assets/audio/momotaro/cover.mp3": "assets/audio/tortoise/cover.mp3",
+    coverAudio: "assets/audio/tortoise/cover.mp3",
     pages: [
       {
         image: "assets/tortoise/page-01.jpg",
@@ -735,7 +735,7 @@
     subtitle: "用心蓋房子的小弟",
     cover: "assets/pigs/cover.jpg",
     coverAlt: "三隻小豬站在堅固的磚頭房子前，後面有稻草房子和木頭房子",
-    "assets/audio/momotaro/cover.mp3": "assets/audio/pigs/cover.mp3",
+    coverAudio: "assets/audio/pigs/cover.mp3",
     pages: [
       {
         image: "assets/pigs/page-01.jpg",
@@ -874,7 +874,7 @@
     subtitle: "送蛋糕給奶奶的小紅帽",
     cover: "assets/red-riding-hood/cover.jpg",
     coverAlt: "小紅帽戴著紅帽子，提著裝蛋糕的籃子，走在森林小路上",
-    "assets/audio/momotaro/cover.mp3": "assets/audio/red-riding-hood/cover.mp3",
+    coverAudio: "assets/audio/red-riding-hood/cover.mp3",
     pages: [
       {
         image: "assets/red-riding-hood/page-01.jpg",
@@ -1079,12 +1079,51 @@
         return out;
       }
 
+
+      /* ---------- assets (.b64 decoded in page; no SW dependency) ---------- */
+      var assetCache = {};
+      function assetUrl(path) {
+        if (!assetCache[path]) {
+          assetCache[path] = fetch(path + ".b64").then(function (r) {
+            if (!r.ok) throw new Error("asset " + r.status);
+            return r.text();
+          }).then(function (t) {
+            var b64 = t.replace(/\s/g, "");
+            var bin = atob(b64);
+            var bytes = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            var ext = path.split(".").pop().toLowerCase();
+            var mime = ext === "jpg" ? "image/jpeg" : ext === "png" ? "image/png" : ext === "mp3" ? "audio/mpeg" : "application/octet-stream";
+            return URL.createObjectURL(new Blob([bytes], { type: mime }));
+          });
+          assetCache[path].catch(function () { delete assetCache[path]; });
+        }
+        return assetCache[path];
+      }
+      function hydrateImages() {
+        var imgs = app.querySelectorAll("img[data-asset]");
+        for (var i = 0; i < imgs.length; i++) {
+          (function (img) {
+            assetUrl(img.getAttribute("data-asset")).then(function (url) {
+              if (img.isConnected) img.src = url;
+            }).catch(function () {});
+          })(imgs[i]);
+        }
+      }
+
       /* ---------- audio ---------- */
       function currentAudio() {
         return page === 0 ? story.coverAudio : story.pages[page - 1].audio;
       }
       function stopAudio() { player.pause(); playing = false; }
       function playAudio() {
+        if (!player.getAttribute("src")) {
+          var path = currentAudio();
+          assetUrl(path).then(function (url) {
+            if (currentAudio() === path) { player.setAttribute("data-path", path); player.src = url; player.load(); playAudio(); }
+          }).catch(function () {});
+          return;
+        }
         var p = player.play();
         if (p && p.then) p.then(function () { playing = true; syncPlayButton(); }, function () { playing = false; syncPlayButton(); });
       }
@@ -1152,7 +1191,7 @@
         var startPage = finished ? 0 : savedPage;
         var html = '<article class="book">';
         html += '<button type="button" class="cover-btn" data-open="' + book.id + '" data-start="' + startPage + '" aria-label="打開《' + esc(book.title) + '》">';
-        html += '<span class="cover"><img src="' + book.cover + '" alt="' + esc(book.coverAlt) + '" loading="lazy" />';
+        html += '<span class="cover"><img data-asset="' + book.cover + '" alt="' + esc(book.coverAlt) + '" loading="lazy" />';
         html += '<span class="spine"></span>';
         html += '<span class="cover-text"><span class="cover-title">' + esc(book.title) + '</span><span class="cover-sub">' + esc(book.subtitle) + "</span></span>";
         if (finished) html += '<span class="badge-done">' + starIcon(true, 16) + "讀完了</span>";
@@ -1215,7 +1254,7 @@
         html += "</div>";
 
         html += '<div class="page-area page-in">';
-        html += '<img src="' + (page === 0 ? story.cover : pageData.image) + '" alt="' + esc(page === 0 ? story.coverAlt : pageData.alt) + '"' + (page === 0 ? ' style="object-position:center 62%"' : "") + " />";
+        html += '<img data-asset="' + (page === 0 ? story.cover : pageData.image) + '" alt="' + esc(page === 0 ? story.coverAlt : pageData.alt) + '"' + (page === 0 ? ' style="object-position:center 62%"' : "") + " />";
         html += '<section class="text-card">';
         if (page === 0) {
           var coverTitleSize = story.title.length > 5 ? "40px" : "60px";
@@ -1252,9 +1291,17 @@
         html += "</div></div></div>";
         app.innerHTML = html;
 
-        if (player.getAttribute("src") !== currentAudio()) {
-          player.src = currentAudio();
-          player.load();
+        var audioPath = currentAudio();
+        if (player.getAttribute("data-path") !== audioPath) {
+          player.setAttribute("data-path", audioPath);
+          player.removeAttribute("src");
+          assetUrl(audioPath).then(function (url) {
+            if (player.getAttribute("data-path") === audioPath) {
+              player.src = url;
+              player.load();
+              if (playing || autoPlay) playAudio();
+            }
+          }).catch(function () {});
         }
 
         document.getElementById("btn-shelf").addEventListener("click", backToShelf);
@@ -1307,7 +1354,7 @@
             : correct >= totalQ - 1 ? "好厲害，幾乎全對！"
             : "讀完故事又答完問題，你好棒！";
           var html = '<main class="quiz quiz-done">';
-          html += '<img src="' + story.cover + '" alt="' + esc(story.coverAlt) + '" />';
+          html += '<img data-asset="' + story.cover + '" alt="' + esc(story.coverAlt) + '" />';
           html += "<h1>故事讀完了！</h1>";
           html += '<div class="stars" aria-label="得到 ' + correct + ' 顆星星">';
           for (var i = 0; i < totalQ; i++) {
@@ -1388,19 +1435,13 @@
         if (view === "shelf") renderShelf();
         else if (view === "reader") renderReader();
         else renderQuiz();
+        hydrateImages();
       }
       render();
     </script>
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          var hadController = !!navigator.serviceWorker.controller;
-          navigator.serviceWorker.addEventListener("controllerchange", function () {
-            if (!hadController && !sessionStorage.getItem("sr-sw-reloaded")) {
-              sessionStorage.setItem("sr-sw-reloaded", "1");
-              window.location.reload();
-            }
-          });
           navigator.serviceWorker.register("sw.js").then(function (reg) {
             reg.addEventListener("updatefound", function () {
               var nw = reg.installing;
